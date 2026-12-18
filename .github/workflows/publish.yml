@@ -1,0 +1,60 @@
+
+name: Deploy Reviactyl
+
+on:
+  push:
+    branches:
+      - develop
+
+concurrency:
+  group: reviactyl-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: root
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          script: |
+            set -e
+
+            cd /var/www/reviactyl
+
+            echo "Pulling latest changes..."
+            git pull --ff-only origin develop
+
+            echo "Installing PHP dependencies..."
+            composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+            echo "Installing Node dependencies..."
+            pnpm install --frozen-lockfile
+
+            echo "Building frontend..."
+            pnpm build
+
+            echo "Running database migrations..."
+            php artisan migrate --force
+
+            echo "Clearing Laravel caches..."
+            php artisan optimize:clear
+
+            echo "Optimizing Laravel..."
+            php artisan optimize
+
+            echo "Restarting Laravel queues..."
+            php artisan queue:restart
+
+            echo "Setting permissions..."
+            chown -R www-data:www-data storage bootstrap/cache
+            chmod -R 775 storage bootstrap/cache
+
+            echo "Deployment completed successfully!"
+
