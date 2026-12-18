@@ -19,11 +19,9 @@ import routes, { loadScreenNamespaces } from '@/routers/routes';
 import { isNavigationPress } from './pageData';
 import { prepareRootDirectory } from '@/plugins/useFileManagerSwr';
 import warmRoutes from '@/routers/warmRoutes';
-import { Sidebar, Navbar } from '@/reviactyl/components/Layout';
-import { XIcon, MenuIcon, ExternalLinkIcon } from '@heroicons/react/solid';
+import { Sidebar } from '@/reviactyl/components/Layout';
+import { RiExternalLinkLine } from 'react-icons/ri';
 import { RouterContainer } from '@/reviactyl/ui/RouterContainer';
-import { ContentContainer } from '@/reviactyl/ui/ContentContainer';
-import MobileBottomBar from '@/reviactyl/ui/MobileBottomBar';
 import TopServerDetails from '@/components/server/TopServerDetails';
 import Announcement from '@/reviactyl/ui/Announcement';
 import MaintenanceAlert from '@/reviactyl/ui/MaintenanceAlert';
@@ -214,7 +212,7 @@ const ServerNavigation = () => {
                             rel={button.newTab === true ? 'noopener noreferrer' : undefined}
                         >
                             <span className='flex items-center'>
-                                <ExternalLinkIcon className='w-4 h-4 me-2' />
+                                <RiExternalLinkLine className='w-4 h-4 me-2' />
                                 {button.label}
                             </span>
                         </a>
@@ -231,7 +229,6 @@ const ServerNavigation = () => {
 export default function ServerRouter() {
     const params = useParams<{ id: string }>();
     const location = useLocation();
-    const { t } = useTranslation(['dashboard/account', 'server/index', 'server/console']);
 
     const isUnderMaintenance = useStoreState((state) => state.designify.data?.isUnderMaintenance);
     const accountRootAdmin = useStoreState((state) => state.user.data?.rootAdmin);
@@ -241,7 +238,6 @@ export default function ServerRouter() {
     const [error, setError] = useState('');
     const [serverNotFound, setServerNotFound] = useState(false);
     const [isSidebarOpen, setSidebarOpen] = useState(false);
-    const layoutType = useStoreState((state) => state.designify.data!.layoutType);
 
     const id = ServerContext.useStoreState((state) => state.server.data?.id);
     const server = ServerContext.useStoreState((state) => state.server.data);
@@ -329,24 +325,9 @@ export default function ServerRouter() {
             {isUnderMaintenance && !rootAdmin ? (
                 <Maintenance />
             ) : (
-                <RouterContainer>
-                    <Navbar>
-                        <div className='lg:hidden'>
-                            <button
-                                onClick={() => setSidebarOpen(!isSidebarOpen)}
-                                aria-label={t(
-                                    isSidebarOpen
-                                        ? 'mobile-navigation.close-sidebar'
-                                        : 'mobile-navigation.show-sidebar',
-                                )}
-                                aria-expanded={isSidebarOpen}
-                                className='text-muted bg-gray-900 p-2 rounded-ui'
-                            >
-                                {isSidebarOpen ? <XIcon className='w-6 h-6' /> : <MenuIcon className='w-6 h-6' />}
-                            </button>
-                        </div>
-                    </Navbar>
-                    <ContentContainer>
+                <RouterContainer shell>
+                    {/* Padding keeps every panel border away from the screen edge */}
+                    <div className='flex h-full w-full flex-col gap-2 p-2 lg:flex-row lg:gap-3 lg:p-3'>
                         {isSidebarOpen && (
                             <div
                                 onClick={() => setSidebarOpen(false)}
@@ -356,6 +337,7 @@ export default function ServerRouter() {
                         )}
 
                         <motion.div
+                            className='contents'
                             initial={{ opacity: 1 }}
                             animate={{ opacity: 1 }}
                             transition={{ duration: 0.15, ease: 'easeIn' }}
@@ -365,7 +347,7 @@ export default function ServerRouter() {
                                     name='server:sidebar'
                                     disabled={!!session}
                                     fallback={
-                                        <Sidebar isOpen={isSidebarOpen}>
+                                        <Sidebar isOpen={isSidebarOpen} onToggle={() => setSidebarOpen((open) => !open)}>
                                             <ServerNavigation />
                                         </Sidebar>
                                     }
@@ -377,7 +359,7 @@ export default function ServerRouter() {
                                     context={{ eggId: serverEggId, nestId: serverNestId }}
                                 />
                             ) : (
-                                <Sidebar isOpen={isSidebarOpen}>
+                                <Sidebar isOpen={isSidebarOpen} onToggle={() => setSidebarOpen((open) => !open)}>
                                     <div aria-busy='true' className='mt-4 space-y-4 px-4'>
                                         {[0, 1, 2, 3, 4, 5].map((key) => (
                                             <div key={key} className='h-5 rounded-ui bg-gray-800' />
@@ -387,8 +369,10 @@ export default function ServerRouter() {
                             )}
                         </motion.div>
 
+                        {/* The border stays fixed, only the inner div scrolls */}
+                        <section className='min-h-0 min-w-0 flex-1 overflow-hidden rounded-xl border border-gray-800 bg-gray-950'>
                         <div
-                            className={`w-full flex-1 overflow-y-auto ${layoutType === 'modern' ? 'pb-24 lg:pb-0' : ''}`}
+                            className={`h-full w-full overflow-y-auto overscroll-contain px-4 py-3`}
                         >
                             {!ready ? (
                                 serverNotFound ? (
@@ -475,13 +459,8 @@ export default function ServerRouter() {
                                 </>
                             )}
                         </div>
-                    </ContentContainer>
-                    {layoutType === 'modern' && (
-                        <MobileBottomBar
-                            sidebarOpen={isSidebarOpen}
-                            onShowSidebar={() => setSidebarOpen((open) => !open)}
-                        />
-                    )}
+                        </section>
+                    </div>
                 </RouterContainer>
             )}
         </Fragment>

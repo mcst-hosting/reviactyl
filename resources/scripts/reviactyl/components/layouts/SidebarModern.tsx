@@ -2,18 +2,27 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Avatar from '@/reviactyl/ui/Avatar';
 import { useStoreState } from 'easy-peasy';
-import { ApplicationStore } from '@/state';
-import { ExternalLinkIcon } from '@heroicons/react/solid';
 import { useTranslation } from 'react-i18next';
 import useLogout from '@/plugins/useLogout';
 import SpinnerOverlay from '@/reviactyl/elements/SpinnerOverlay';
 import Logo from '@/reviactyl/ui/Logo';
 import Tooltip from '@/reviactyl/elements/tooltip/Tooltip';
-import { FaArrowRightToBracket, FaEye } from 'react-icons/fa6';
+import {
+    RiBankCardFill,
+    RiCloseLine,
+    RiExternalLinkLine,
+    RiEyeFill,
+    RiGamepadFill,
+    RiLogoutBoxRFill,
+    RiMenuLine,
+} from 'react-icons/ri';
 import { useSubuserPreview } from '@/context/SubuserPreviewContext';
+
+const BILLING_URL = 'https://billing.mcst.io/dashboard';
 
 interface SidebarProps {
     isOpen?: boolean;
+    onToggle?: () => void;
     footer?: React.ReactNode;
     children?: React.ReactNode;
 }
@@ -32,96 +41,124 @@ const NavbarContainer = ({ children, className = '' }: React.HTMLAttributes<HTML
 
 export const SideNavigation = ({ children, className = '' }: React.HTMLAttributes<HTMLDivElement>) => (
     <div
-        className={`-mt-1 flex flex-col gap-1 pb-4 [&_.label]:mx-2 [&_.label]:flex [&_.label]:items-center [&_.label]:px-3 [&_.label]:pt-2 [&_.label]:pb-1 [&_.label]:text-sm [&_.label]:font-semibold [&_.label]:text-gray-400 [&_a]:mx-2 [&_a]:flex [&_a]:items-center [&_a]:rounded-ui [&_a]:px-5 [&_a]:py-2 [&_a]:text-sm [&_a]:font-medium [&_a]:text-gray-200 [&_a:hover]:bg-gray-700/20 [&_a:focus]:bg-primary-500/10 [&_a:focus]:text-accent [&_a.active]:bg-primary-500/10 [&_a.active]:text-accent ${className}`}
+        className={`flex flex-col gap-1 [&_.label]:flex [&_.label]:items-center [&_.label]:px-3 [&_.label]:pt-3 [&_.label]:pb-1 [&_.label]:text-xs [&_.label]:font-semibold [&_.label]:uppercase [&_.label]:tracking-wider [&_.label]:text-gray-500 [&_a]:flex [&_a]:w-full [&_a]:items-center [&_a]:rounded-lg [&_a]:px-3 [&_a]:py-2.5 [&_a]:text-sm [&_a]:font-medium [&_a]:text-gray-400 [&_a]:transition-colors [&_a>span]:gap-2 [&_a_svg]:shrink-0 [&_a:hover]:bg-gray-800 [&_a:hover]:text-gray-50 [&_a:focus]:bg-primary-500/10 [&_a:focus]:text-accent [&_a.active]:bg-primary-500/10 [&_a.active]:text-accent ${className}`}
     >
         {children}
     </div>
 );
 
 export const SidebarModern = React.forwardRef<HTMLDivElement, SidebarProps>(
-    ({ children, footer, isOpen = false }, ref) => {
+    ({ children, isOpen = false, onToggle }, ref) => {
         const { t } = useTranslation('dashboard/account');
-        const { t: tUsers } = useTranslation('server/users');
-        const nameFirst = useStoreState((state) => state.user.data?.name_first);
-        const nameLast = useStoreState((state) => state.user.data?.name_last);
-        const rootAdmin = useStoreState((state) => state.user.data!.rootAdmin);
+        const { t: tNav } = useTranslation(['dashboard/account', 'server/index', 'server/console']);
         const adminAccess = useStoreState((state) => state.user.data!.adminAccess);
-        const name = useStoreState((state: ApplicationStore) => state.settings.data!.name);
         const { isLoggingOut, onLogout } = useLogout();
         const sidebarLogout = useStoreState((state) => state.designify.data?.sidebarLogout);
         const { session } = useSubuserPreview();
 
+        const railButton =
+            'rounded-lg p-2.5 text-gray-400 transition-colors hover:bg-gray-900 hover:text-gray-50 cursor-pointer focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-reviactyl';
+
         return (
-            <div
-                ref={ref}
-                className={`m-2 w-56.25 self-start flex-col rounded-ui border border-gray-800 bg-gray-900 text-gray-100 2xl:w-64 lg:fixed lg:top-(--subuser-preview-offset,0px) lg:start-0 lg:z-40 lg:flex lg:h-[calc(100dvh-15px-var(--subuser-preview-offset,0px))] lg:overflow-y-auto ${
-                    isOpen
-                        ? 'fixed top-[calc(1rem+var(--subuser-preview-offset,0px))] start-0 z-40 flex h-[calc(100dvh-6rem-var(--subuser-preview-offset,0px))] overflow-y-auto'
-                        : 'hidden'
-                }`}
-            >
-                <SpinnerOverlay visible={isLoggingOut} />
-                <div className='sticky top-0 z-10 border-b border-gray-800 bg-gray-900'>
-                    <div className='py-3 px-3'>
+            <>
+                <header className='flex shrink-0 items-center justify-between rounded-xl border border-gray-800 bg-gray-950 px-3 py-2 lg:hidden'>
+                    <button
+                        type='button'
+                        onClick={onToggle}
+                        aria-label={tNav(isOpen ? 'mobile-navigation.close-sidebar' : 'mobile-navigation.show-sidebar')}
+                        aria-expanded={isOpen}
+                        className='rounded-lg p-2 text-gray-300 hover:bg-gray-900'
+                    >
+                        {isOpen ? <RiCloseLine className='size-6' /> : <RiMenuLine className='size-6' />}
+                    </button>
+                    <Link to='/' className='flex items-center [&_img]:h-8 [&_img]:w-auto [&_svg]:h-8 [&_svg]:w-auto'>
                         <Logo nostyles />
-                    </div>
-                </div>
+                    </Link>
+                    <span className='size-10' aria-hidden='true' />
+                </header>
 
-                <div className='flex flex-1 flex-col overflow-y-auto'>
-                    {children ? <SideNavigation>{children}</SideNavigation> : null}
-                </div>
+                <aside
+                    ref={ref}
+                    className={`fixed inset-y-0 start-0 z-40 flex max-w-full gap-2 bg-gray-950 p-2 pt-[calc(0.5rem+var(--subuser-preview-offset,0px))] transition-all duration-200 lg:static lg:z-auto lg:shrink-0 lg:translate-x-0 lg:gap-3 lg:bg-transparent lg:p-0 ${
+                        isOpen ? '' : 'max-lg:invisible max-lg:-translate-x-full max-lg:rtl:translate-x-full'
+                    }`}
+                >
+                    <SpinnerOverlay visible={isLoggingOut} />
 
-                {footer && <div className='shrink-0 border-t border-gray-800 px-3 py-2'>{footer}</div>}
-                <div className='sticky bottom-0 z-10 border-t border-gray-800 bg-gray-900 p-3'>
-                    {session ? (
-                        <div className='flex min-w-0 items-center gap-3'>
-                            <span className='flex rounded-full items-center justify-center bg-amber-900/50 border-amber-800/50 h-10 w-10'>
-                                <FaEye className='h-5 w-5 shrink-0 text-amber-700 dark:text-amber-400' />
-                            </span>
-                            <div className='min-w-0'>
-                                <p className='text-xs font-semibold text-gray-100'>{tUsers('preview.title')}</p>
-                                <p className='truncate text-xs text-gray-400'>{session.subuserEmail}</p>
-                            </div>
-                        </div>
-                    ) : (
-                        <div className='flex items-center gap-3'>
-                            <Link to='/account'>
-                                <Avatar className='w-10' />
-                            </Link>
-                            <div className='flex flex-col'>
-                                <div className='flex items-center gap-x-1'>
-                                    <span className='text-xs tracking-widest uppercase text-muted'>
-                                        {rootAdmin ? t('overview.administrator') : `${name} ${t('overview.user')}`}
-                                    </span>
-                                    {adminAccess && (
-                                        // eslint-disable-next-line react/jsx-no-target-blank
-                                        <a href={`/admin`} target={'_blank'} className='h-5 w-5 text-gray-400'>
-                                            <ExternalLinkIcon />
-                                        </a>
-                                    )}
-                                </div>
-                                <Link to='/account'>
-                                    <span className='text-sm font-semibold text-gray-400'>
-                                        {nameFirst} {nameLast}
-                                    </span>
-                                </Link>
-                            </div>
-                            {sidebarLogout && (
-                                <Tooltip content={t('overview.logout')}>
-                                    <button
-                                        type='button'
-                                        onClick={onLogout}
-                                        aria-label={t('overview.logout')}
-                                        className='rounded-ui text-muted hover:text-danger-text cursor-pointer focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-reviactyl'
-                                    >
-                                        <FaArrowRightToBracket aria-hidden='true' className='h-10' />
-                                    </button>
+                    <div className='flex w-16 shrink-0 flex-col overflow-hidden bg-gray-950'>
+                        <Link
+                            to='/'
+                            className='flex shrink-0 justify-center py-4 [&_img]:h-9 [&_img]:w-auto [&_svg]:h-9 [&_svg]:w-auto'
+                        >
+                            <Logo nostyles />
+                        </Link>
+
+                        <nav className='flex flex-col overflow-y-auto'>
+                            <div className='mt-auto flex flex-col items-center gap-2 py-3'>
+                                <Tooltip content='Billing'>
+                                    <a href={BILLING_URL} aria-label='Billing' className={railButton}>
+                                        <RiBankCardFill className='size-6' />
+                                    </a>
                                 </Tooltip>
-                            )}
+                                <Tooltip content='Game panel'>
+                                    <Link
+                                        to='/'
+                                        aria-label='Game panel'
+                                        aria-current='page'
+                                        className={`${railButton} bg-gray-900 text-gray-50`}
+                                    >
+                                        <RiGamepadFill className='size-6' />
+                                    </Link>
+                                </Tooltip>
+                            </div>
+                        </nav>
+
+                        <nav className='flex min-h-0 flex-1 flex-col overflow-y-auto'>
+                            <div className='mt-auto flex flex-col items-center gap-1 py-3'>
+                                {session ? (
+                                    <Tooltip content={session.subuserEmail}>
+                                        <span className='flex size-10 items-center justify-center rounded-full border border-amber-800/50 bg-amber-900/50'>
+                                            <RiEyeFill className='size-5 text-amber-400' />
+                                        </span>
+                                    </Tooltip>
+                                ) : (
+                                    <>
+                                        {adminAccess && (
+                                            <Tooltip content='Admin'>
+                                                {/* eslint-disable-next-line react/jsx-no-target-blank */}
+                                                <a href='/admin' target='_blank' aria-label='Admin' className={railButton}>
+                                                    <RiExternalLinkLine className='size-6' />
+                                                </a>
+                                            </Tooltip>
+                                        )}
+                                        {sidebarLogout && (
+                                            <Tooltip content={t('overview.logout')}>
+                                                <button
+                                                    type='button'
+                                                    onClick={onLogout}
+                                                    aria-label={t('overview.logout')}
+                                                    className={`${railButton} hover:text-danger-text`}
+                                                >
+                                                    <RiLogoutBoxRFill aria-hidden='true' className='size-6' />
+                                                </button>
+                                            </Tooltip>
+                                        )}
+                                        <Link to='/account' aria-label={t('overview.user')} className='mt-2'>
+                                            <Avatar className='w-10' />
+                                        </Link>
+                                    </>
+                                )}
+                            </div>
+                        </nav>
+                    </div>
+
+                    <div className='flex w-60 min-w-0 flex-col overflow-hidden rounded-xl border border-gray-800 bg-gray-900'>
+                        <div className='min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5'>
+                            {children ? <SideNavigation>{children}</SideNavigation> : null}
                         </div>
-                    )}
-                </div>
-            </div>
+                    </div>
+                </aside>
+            </>
         );
     },
 );

@@ -23,9 +23,9 @@ const Logo: React.FC<Props> = ({ nostyles }) => {
             className={`inline-flex rounded-ui focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-reviactyl ${nostyles ? '' : 'mt-5'}`}
         >
             <img
-                src={logo}
+                src={'/mcst/logo.png'}
                 alt={name}
-                className={`h-12 ${logo === '/reviactyl/logo.png' ? 'brightness-0 dark:brightness-100' : ''}`}
+                className={`h-9 ${logo === '/reviactyl/logo.png' ? 'brightness-0 dark:brightness-100' : ''}`}
             />
         </Link>
     );

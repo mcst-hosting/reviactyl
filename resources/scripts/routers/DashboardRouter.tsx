@@ -8,10 +8,8 @@ import { NotFound } from '@/reviactyl/elements/ScreenBlock';
 import Spinner from '@/reviactyl/elements/Spinner';
 import routes, { loadScreenNamespaces } from '@/routers/routes';
 import { RouterContainer } from '@/reviactyl/ui/RouterContainer';
-import { XIcon, MenuIcon, ExternalLinkIcon } from '@heroicons/react/solid';
-import { ContentContainer } from '@/reviactyl/ui/ContentContainer';
-import MobileBottomBar from '@/reviactyl/ui/MobileBottomBar';
-import { Navbar, Sidebar } from '@/reviactyl/components/Layout';
+import { RiExternalLinkLine } from 'react-icons/ri';
+import { Sidebar } from '@/reviactyl/components/Layout';
 import { useStoreState } from 'easy-peasy';
 import Announcement from '@/reviactyl/ui/Announcement';
 import MaintenanceAlert from '@/reviactyl/ui/MaintenanceAlert';
@@ -19,7 +17,6 @@ import Maintenance from '@/reviactyl/ui/Maintenance';
 import { useTranslation } from 'react-i18next';
 import { FaHouse } from 'react-icons/fa6';
 import { DesignifySidebarButton } from '@/state/designify';
-import useModernHeaders from '@/reviactyl/ui/useModernHeaders';
 import { ExtensionSlot } from '@/extensions/ExtensionSlot';
 import { useExtensionRoutes } from '@/extensions/useExtensionRoutes';
 import { useExtensions } from '@/extensions/useExtensions';
@@ -86,7 +83,6 @@ const DashboardNavigation = () => {
         <>
             <div>
                 <div className='mt-2'>
-                    <span className='label -mb-2'>{t('index.dashboard')}</span>
                     <Navigate id='index.dashboard' to='/' end className='mt-2'>
                         <span className='flex items-center'>
                             <FaHouse className='w-5 me-1' /> {t('index.dashboard')}
@@ -117,7 +113,7 @@ const DashboardNavigation = () => {
                             rel={button.newTab === true ? 'noopener noreferrer' : undefined}
                         >
                             <span className='flex items-center'>
-                                <ExternalLinkIcon className='w-4 h-4 me-2' />
+                                <RiExternalLinkLine className='w-4 h-4 me-2' />
                                 {button.label}
                             </span>
                         </a>
@@ -154,9 +150,7 @@ const DashboardNavigation = () => {
  * @returns The dashboard interface or maintenance screen.
  */
 function DashboardRouter() {
-    const modernHeaders = useModernHeaders();
     const [isSidebarOpen, setSidebarOpen] = useState(false);
-    const layoutType = useStoreState((state) => state.designify.data!.layoutType);
     const isUnderMaintenance = useStoreState((state) => state.designify.data?.isUnderMaintenance);
     const accountRootAdmin = useStoreState((state) => state.user.data?.rootAdmin);
     const injectedRoutes = useExtensionRoutes('dashboardRouter');
@@ -185,18 +179,9 @@ function DashboardRouter() {
             {isUnderMaintenance && !rootAdmin ? (
                 <Maintenance />
             ) : (
-                <RouterContainer>
-                    <Navbar>
-                        <div className='lg:hidden'>
-                            <button
-                                onClick={() => setSidebarOpen(!isSidebarOpen)}
-                                className='text-muted bg-gray-900 p-2 rounded-ui'
-                            >
-                                {isSidebarOpen ? <XIcon className='w-6 h-6' /> : <MenuIcon className='w-6 h-6' />}
-                            </button>
-                        </div>
-                    </Navbar>
-                    <ContentContainer className={modernHeaders ? 'pe-0! lg:ps-60.25! 2xl:ps-68!' : undefined}>
+                <RouterContainer shell>
+                    {/* Padding keeps every panel border away from the screen edge */}
+                    <div className='flex h-full w-full flex-col gap-2 p-2 lg:flex-row lg:gap-3 lg:p-3'>
                         {isSidebarOpen && (
                             <div
                                 onClick={() => setSidebarOpen(false)}
@@ -205,6 +190,7 @@ function DashboardRouter() {
                             />
                         )}
                         <motion.div
+                            className='contents'
                             initial={{ opacity: 1 }}
                             animate={{ opacity: 1 }}
                             transition={{ duration: 0.15, ease: 'easeIn' }}
@@ -213,7 +199,7 @@ function DashboardRouter() {
                                 name='dashboard:sidebar'
                                 disabled={!!session}
                                 fallback={
-                                    <Sidebar isOpen={isSidebarOpen}>
+                                    <Sidebar isOpen={isSidebarOpen} onToggle={() => setSidebarOpen((open) => !open)}>
                                         <DashboardNavigation />
                                     </Sidebar>
                                 }
@@ -224,8 +210,10 @@ function DashboardRouter() {
                                 }}
                             />
                         </motion.div>
+                        {/* The border stays fixed, only the inner div scrolls */}
+                        <section className='min-h-0 min-w-0 flex-1 overflow-hidden rounded-xl border border-gray-800 bg-gray-950'>
                         <div
-                            className={`w-full min-w-0 flex-1 overflow-y-auto ${layoutType === 'modern' ? 'pb-24 lg:pb-0' : ''}`}
+                            className={`h-full w-full overflow-y-auto overscroll-contain px-4 py-3`}
                         >
                             <Suspense fallback={<Spinner centered />}>
                                 {useRoutes(
@@ -266,13 +254,8 @@ function DashboardRouter() {
                                 )}
                             </Suspense>
                         </div>
-                    </ContentContainer>
-                    {layoutType === 'modern' && (
-                        <MobileBottomBar
-                            sidebarOpen={isSidebarOpen}
-                            onShowSidebar={() => setSidebarOpen((open) => !open)}
-                        />
-                    )}
+                        </section>
+                    </div>
                 </RouterContainer>
             )}
         </>
