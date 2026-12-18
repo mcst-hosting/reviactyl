@@ -16,8 +16,6 @@ import ErrorBoundary from '@/reviactyl/elements/ErrorBoundary';
 import ConflictStateRenderer from '@/components/server/ConflictStateRenderer';
 import PermissionRoute from '@/reviactyl/elements/PermissionRoute';
 import routes, { loadScreenNamespaces } from '@/routers/routes';
-import { isNavigationPress } from './pageData';
-import { prepareRootDirectory } from '@/plugins/useFileManagerSwr';
 import warmRoutes from '@/routers/warmRoutes';
 import { Sidebar } from '@/reviactyl/components/Layout';
 import { RiExternalLinkLine } from 'react-icons/ri';
@@ -43,17 +41,6 @@ const NavItem = ({ route }: NavItemProps) => {
     const { t } = useTranslation('routes');
     const params = useParams<{ id: string }>();
 
-    const uuid = ServerContext.useStoreState((state) => state.server.data?.uuid);
-    const prepareFiles = (event: React.MouseEvent<HTMLAnchorElement>) => {
-        if (
-            uuid &&
-            route.route === 'files/*' &&
-            isNavigationPress(event) &&
-            window.location.pathname !== event.currentTarget.pathname
-        ) {
-            prepareRootDirectory(uuid);
-        }
-    };
     const nestId = ServerContext.useStoreState((state) => state.server.data?.nestId);
     const eggId = ServerContext.useStoreState((state) => state.server.data?.eggId);
 
@@ -70,8 +57,6 @@ const NavItem = ({ route }: NavItemProps) => {
         <Navigate
             id={route.name}
             to={`/server/${params.id}/${(route.path ?? route.route).replace(/\/\*$/, '')}`}
-            onMouseDown={prepareFiles}
-            onClick={prepareFiles}
             onPointerEnter={() => void route.component.preload?.().catch(() => undefined)}
             onFocus={() => void route.component.preload?.().catch(() => undefined)}
             onTouchStart={() => void route.component.preload?.().catch(() => undefined)}

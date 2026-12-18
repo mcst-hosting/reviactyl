@@ -21,7 +21,6 @@ use App\Http\Requests\Api\Client\Servers\Files\UpdateFileContentRequest;
 use App\Http\Requests\Api\Client\Servers\Files\WriteFileContentRequest;
 use App\Models\Server;
 use App\Repositories\Agent\DaemonFileRepository;
-use App\Services\Http\InternalApiRequests;
 use App\Services\Nodes\NodeJWTService;
 use App\Services\Servers\RecycleBinService;
 use App\Transformers\Api\Client\FileObjectTransformer;
@@ -49,17 +48,11 @@ class FileController extends ClientApiController
      */
     public function directory(ListFilesRequest $request, Server $server): array
     {
-        // The HTML response must not wait on a distant Agent or serialize a large directory.
-        // On failure the browser requests this endpoint normally, without either limit.
-        $initial = $request->attributes->has(InternalApiRequests::class);
-        $repository = $this->fileRepository->setServer($server);
-        $directory = $request->get('directory') ?? '/';
-        $contents = $initial ? $repository->getDirectory($directory, 0.035) : $repository->getDirectory($directory);
-        if ($initial && count($contents) > 100) {
-            abort(413);
-        }
+        $contents = $this->fileRepository
+            ->setServer($server)
+            ->getDirectory($request->get('directory') ?? '/');
 
-        if (trim($directory, '/') === '') {
+        if (trim($request->get('directory') ?? '/', '/') === '') {
             $contents = array_values(array_filter($contents, fn ($file) => $file['name'] !== RecycleBinService::DIRECTORY));
         }
 

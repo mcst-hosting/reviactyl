@@ -133,7 +133,7 @@ export const seedPrefetched = (responses: Record<string, string>) => {
 export const trackPageData = (request: Promise<Record<string, string> | undefined>) => {
     const pending: Promise<void> = request
         .then((responses) => {
-            if (responses && pendingPageData === pending) seedPrefetched(responses);
+            if (responses) seedPrefetched(responses);
         })
         .catch(() => undefined)
         .finally(() => {
@@ -142,23 +142,9 @@ export const trackPageData = (request: Promise<Record<string, string> | undefine
     pendingPageData = pending;
 };
 
-// Keep these in sync with the internal reads in InitialApiResponses::forPage.
-const pageReads = new Set([
-    '/api/client',
-    '/api/client/account/categories',
-    '/api/client/alerts',
-    '/api/client/eggs',
-    '/api/client/extensions',
-    '/api/client/notifications',
-]);
-
 /** Resolves once page data being loaded has arrived, or after a few seconds at most. */
-export const waitForPageData = (url?: string): Promise<void> => {
+export const waitForPageData = (): Promise<void> => {
     if (!pendingPageData) return Promise.resolve();
-    const path = url?.split('?', 1)[0];
-    if (path && !pageReads.has(path) && !/^\/api\/client\/servers\/[^/]+(?:\/websocket)?$/.test(path)) {
-        return Promise.resolve();
-    }
     let timer: ReturnType<typeof setTimeout> | undefined;
     return Promise.race([
         pendingPageData,

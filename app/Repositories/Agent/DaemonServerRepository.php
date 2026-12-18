@@ -36,15 +36,12 @@ class DaemonServerRepository extends DaemonRepository
         return json_decode($response->getBody()->__toString(), true) ?? [];
     }
 
-    public function getDetailsAsync(?callable $handler = null, ?float $timeout = null): PromiseInterface
+    public function getDetailsAsync(?callable $handler = null): PromiseInterface
     {
         Assert::isInstanceOf($this->server, Server::class);
 
         return $this->getHttpClient(handler: $handler)
-            ->getAsync(
-                sprintf('/api/servers/%s?console_preview=1', $this->server->uuid),
-                $timeout === null ? [] : ['timeout' => $timeout, 'connect_timeout' => $timeout],
-            )
+            ->getAsync(sprintf('/api/servers/%s?console_preview=1', $this->server->uuid))
             ->then(
                 fn (ResponseInterface $response): array => json_decode($response->getBody()->__toString(), true) ?? [],
                 function (mixed $reason): never {

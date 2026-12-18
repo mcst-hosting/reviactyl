@@ -33,9 +33,7 @@ export default function useServerResources(server: Server) {
         const refresh = async () => {
             clearTimeout(timer);
             if (!active || pending || !visible || document.hidden) return;
-            // Only a dashboard poll refreshes the Agent console preview.
-            const lastRefresh = entry.lastPoll ?? entry.lastUpdated;
-            const remaining = lastRefresh === undefined ? 0 : 30000 - (Date.now() - lastRefresh);
+            const remaining = entry.lastUpdated === undefined ? 0 : 30000 - (Date.now() - entry.lastUpdated);
             if (!entry.pending && remaining > 0) {
                 timer = setTimeout(refresh, remaining);
                 return;
@@ -50,7 +48,6 @@ export default function useServerResources(server: Server) {
                     .finally(() => {
                         entry.pending = undefined;
                         entry.lastUpdated = Date.now();
-                        entry.lastPoll = entry.lastUpdated;
                     });
                 const data = await entry.pending;
                 if (active) setSnapshot({ entry, stats: data });

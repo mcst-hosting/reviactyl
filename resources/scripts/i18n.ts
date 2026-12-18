@@ -13,7 +13,7 @@ const hash = import.meta.env.DEV ? Date.now().toString(16) : __LOCALE_VERSION__;
 const panelWindow = window as Window & { PanelUser?: { language?: string }; SiteConfiguration?: { locale?: string } };
 
 // Shared with the server (InitialApiResponsesComposer), which sends these translations with the page.
-const initialNamespaces = [...namespaceMap.always, ...namespacesForPath(window.location.pathname)];
+const initialNamespaces = namespacesForPath(window.location.pathname);
 
 i18n.use(I18NextMultiloadBackendAdapter)
     .use(initReactI18next)
@@ -25,13 +25,10 @@ i18n.use(I18NextMultiloadBackendAdapter)
             panelWindow.PanelUser?.language && panelWindow.PanelUser.language !== 'geo'
                 ? panelWindow.PanelUser.language
                 : panelWindow.SiteConfiguration?.locale,
-        ns: initialNamespaces,
+        ns: [...namespaceMap.always, ...initialNamespaces],
         defaultNS: 'translation',
         keySeparator: '.',
-        // Keep the page namespaces and their English fallbacks in one multiload request.
-        maxParallelReads: Math.max(10, initialNamespaces.length * 2),
         backend: {
-            debounceInterval: 0,
             backend: I18NextHttpBackend,
             backendOption: {
                 loadPath: (lngs: string[], namespaces: string[]) => {

@@ -4,7 +4,6 @@ import type { ServerPowerState, ServerStats } from '@/api/server/getServerResour
 export interface ResourceEntry {
     stats: ServerStats | null;
     lastUpdated?: number;
-    lastPoll?: number;
     pending?: Promise<ServerStats>;
     /** The latest power state from the websocket, kept even before any usage has arrived. */
     status?: ServerPowerState;
