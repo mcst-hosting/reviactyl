@@ -45,7 +45,7 @@ const MinecraftBadge = () => (
         className='ms-auto inline-flex h-5 shrink-0 items-center rounded border border-gray-700 bg-gray-800 px-1'
         title='Minecraft'
     >
-        <img src='/assets/minecraft.png' alt='Minecraft' className='size-3 [image-rendering:pixelated]' />
+        <img src='/mcst/minecraft.png' alt='Minecraft' className='size-3 [image-rendering:pixelated]' />
     </span>
 );
 
