@@ -4,26 +4,42 @@ import { SocketEvent, SocketRequest } from '@/components/server/events';
 import useWebsocketEvent from '@/plugins/useWebsocketEvent';
 import PowerButtons from '@/components/server/console/PowerButtons';
 import CopyOnClick from '@/reviactyl/elements/CopyOnClick';
-import { ExternalLinkIcon } from '@heroicons/react/solid';
 import Can from '@/reviactyl/elements/Can';
 import { bytesToString, ip, mbToBytes, megabyteLabel } from '@/lib/formatters';
-import Card from '@/reviactyl/ui/Card';
-import Title from '@/reviactyl/ui/Title';
-import { StatBlock } from '@/reviactyl/ui/StatBlock';
 import { useStoreState } from 'easy-peasy';
 import Blur from '@/reviactyl/ui/Blur';
 import { useTranslation } from 'react-i18next';
-import { FaFloppyDisk, FaGlobe, FaHashtag, FaMemory, FaMicrochip } from 'react-icons/fa6';
+import { RiCpuLine, RiExternalLinkLine, RiGlobalLine, RiHardDrive2Line, RiHashtag, RiRam2Line } from 'react-icons/ri';
 import { useSubuserPreview } from '@/context/SubuserPreviewContext';
 import ContentContainer from '@/reviactyl/elements/ContentContainer';
+import Card from '@/reviactyl/ui/Card';
 
 type Stats = Record<'memory' | 'cpu' | 'disk', number>;
 
 const Limit = ({ limit, children }: { limit: string | null; children: React.ReactNode }) => (
     <span dir='ltr' className='inline-flex items-baseline gap-1'>
         {children}
-        <span className='text-xs text-gray-300'>/ {limit || <>&infin;</>}</span>
+        <span className='text-xs font-normal text-gray-400'>/ {limit || <>&infin;</>}</span>
     </span>
+);
+
+interface StatProps {
+    icon: React.ElementType;
+    label: string;
+    className?: string;
+    children: React.ReactNode;
+}
+
+const Stat = ({ icon: Icon, label, className = '', children }: StatProps) => (
+    <div className={`flex min-w-0 items-center gap-3 rounded-ui border border-gray-800 bg-gray-900/50 p-3 ${className}`}>
+        <span className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-500/10 text-accent'>
+            <Icon className='size-5' aria-hidden='true' />
+        </span>
+        <div className='min-w-0'>
+            <p className='text-xs text-gray-400'>{label}</p>
+            <div className='truncate text-sm font-semibold text-gray-50'>{children}</div>
+        </div>
+    </div>
 );
 
 const TopServerDetails = () => {
@@ -35,7 +51,6 @@ const TopServerDetails = () => {
 
     const { t } = useTranslation('server/index');
 
-    const [showStats, setShowStats] = useState(false);
     const name = ServerContext.useStoreState((state) => state.server.data?.name);
     const id = ServerContext.useStoreState((state) => state.server.data!.id);
     const status = ServerContext.useStoreState((state) => state.status.value);
@@ -88,98 +103,57 @@ const TopServerDetails = () => {
     });
 
     return (
-        <ContentContainer className='relative z-10'>
-            <Card className='p-4! px-8! mx-auto'>
-                <div className='mx-auto w-full md:flex items-center justify-between max-w-300'>
-                    <div className='flex min-w-0 flex-1 items-center gap-x-3 md:me-4'>
-                        <Title className='text-3xl truncate max-w-100' title={name}>
-                            {name}
-                        </Title>
-                        {rootAdmin && (
-                            // eslint-disable-next-line react/jsx-no-target-blank
-                            <a href={`/admin/servers/${serverId}/edit`} target='_blank' className='h-5 w-5 shrink-0'>
-                                <ExternalLinkIcon />
-                            </a>
-                        )}
-                    </div>
-                    <Can action={['control.start', 'control.stop', 'control.restart']} matchAny>
-                        <PowerButtons className='md:grid grid-cols-3 gap-2 hidden shrink-0' />
-                        <PowerButtons className='md:hidden grid-cols-3 gap-2 grid mt-5 pt-5' />
-                    </Can>
+        <ContentContainer className='relative z-10 space-y-3'>
+            <Card className='flex flex-col gap-4 p-4! sm:p-5 md:flex-row md:items-center md:justify-between'>
+                <div className='flex min-w-0 items-center gap-3'>
+                    <h1 className='truncate text-2xl font-bold tracking-tight text-gray-50 sm:text-3xl' title={name}>
+                        {name}
+                    </h1>
+                    {rootAdmin && (
+                        <a
+                            href={`/admin/servers/${serverId}/edit`}
+                            target='_blank'
+                            rel='noopener noreferrer'
+                            aria-label='Edit in admin'
+                            className='shrink-0 rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-800 hover:text-gray-50'
+                        >
+                            <RiExternalLinkLine className='size-5' />
+                        </a>
+                    )}
                 </div>
+                <Can action={['control.start', 'control.stop', 'control.restart']} matchAny>
+                    <PowerButtons className='grid shrink-0 grid-cols-3 gap-2' />
+                </Can>
             </Card>
 
-            <div className='w-full sm:hidden flex justify-center mb-2 mt-2'>
-                <button
-                    className='w-full py-2 bg-gray-900 border border-gray-800 text-gray-100 rounded-ui'
-                    onClick={() => setShowStats((prev) => !prev)}
-                >
-                    {showStats ? t('hide-stats') : t('show-stats')}
-                </button>
-            </div>
-
-            <div
-                className={`lg:flex flex-wrap justify-center gap-3 sm:gap-4 mt-2 ${
-                    showStats ? 'flex' : 'hidden'
-                } sm:flex`}
-            >
-                <StatBlock className='min-w-0 max-w-full bg-gray-900 border-gray-800'>
-                    <span className='w-5 shrink-0 text-gray-300'>
-                        <FaGlobe />
-                    </span>
+            <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5'>
+                <Stat icon={RiGlobalLine} label={t('address', { defaultValue: 'Address' })} className='col-span-2 sm:col-span-1'>
                     <CopyOnClick text={allocation}>
-                        <Blur dir='ltr' className='min-w-0 text-sm text-gray-100'>
+                        <Blur dir='ltr' className='min-w-0'>
                             {allocation}
                         </Blur>
                     </CopyOnClick>
-                </StatBlock>
+                </Stat>
 
-                <StatBlock className='bg-gray-900 border-gray-800'>
-                    <span className='w-5 text-gray-300'>
-                        <FaMicrochip />
-                    </span>
+                <Stat icon={RiCpuLine} label='CPU'>
+                    <Limit limit={textLimits.cpu}>{status === 'offline' ? '0%' : `${stats.cpu.toFixed(2)}%`}</Limit>
+                </Stat>
 
-                    <span className='text-sm text-gray-100'>
-                        {status === 'offline' ? (
-                            <Limit limit={textLimits.cpu}>0%</Limit>
-                        ) : (
-                            <Limit limit={textLimits.cpu}>{stats.cpu.toFixed(2)}%</Limit>
-                        )}
-                    </span>
-                </StatBlock>
+                <Stat icon={RiRam2Line} label={t('memory', { defaultValue: 'Memory' })}>
+                    <Limit limit={textLimits.memory}>
+                        {status === 'offline' ? `0 ${megabyteLabel()}` : bytesToString(stats.memory)}
+                    </Limit>
+                </Stat>
 
-                <StatBlock className='bg-gray-900 border-gray-800'>
-                    <span className='w-5 text-gray-300'>
-                        <FaMemory />
-                    </span>
+                <Stat icon={RiHardDrive2Line} label={t('disk', { defaultValue: 'Disk' })}>
+                    <Limit limit={textLimits.disk}>{bytesToString(stats.disk)}</Limit>
+                </Stat>
 
-                    <span className='text-sm text-gray-100'>
-                        {status === 'offline' ? (
-                            <Limit limit={textLimits.memory}>0 {megabyteLabel()}</Limit>
-                        ) : (
-                            <Limit limit={textLimits.memory}>{bytesToString(stats.memory)}</Limit>
-                        )}
-                    </span>
-                </StatBlock>
-
-                <StatBlock className='bg-gray-900 border-gray-800'>
-                    <span className='w-5 text-gray-300'>
-                        <FaFloppyDisk />
-                    </span>
-
-                    <span className='text-sm text-gray-100'>
-                        <Limit limit={textLimits.disk}>{bytesToString(stats.disk)}</Limit>
-                    </span>
-                </StatBlock>
-
-                <StatBlock className='bg-gray-900 border-gray-800'>
-                    <span className='w-5 text-gray-300'>
-                        <FaHashtag />
-                    </span>
+                <Stat icon={RiHashtag} label='ID'>
                     <CopyOnClick text={id}>
-                        <span className='text-sm text-gray-100'>{id}</span>
+                        <span>{id}</span>
                     </CopyOnClick>
-                </StatBlock>
+                </Stat>
             </div>
         </ContentContainer>
     );

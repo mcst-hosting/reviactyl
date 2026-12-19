@@ -11,7 +11,7 @@ const Card = forwardRef<HTMLDivElement, CardProps & React.HTMLAttributes<HTMLDiv
         <div
             ref={ref}
             {...props}
-            className={classNames('rounded-ui border border-gray-800 bg-gray-900 p-5', className)}
+            className={classNames('rounded-ui border border-gray-800 bg-gray-900/50 p-5', className)}
         >
             {children}
         </div>
