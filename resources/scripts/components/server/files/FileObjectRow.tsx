@@ -66,7 +66,7 @@ const FileObjectRow = ({ file, grid = false, onMediaClick }: FileObjectRowProps)
     const handleMediaClick = onMediaClick ? () => onMediaClick(file) : undefined;
     return (
         <div
-            className={`${styles.file_row} ${grid ? styles.file_tile : ''}`}
+            className={`relative ${styles.file_row} ${grid ? styles.file_tile : ''}`}
             key={file.name}
             onContextMenu={(e) => {
                 e.preventDefault();
