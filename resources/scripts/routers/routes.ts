@@ -17,7 +17,9 @@ import {
     FaTerminal,
     FaUser,
     FaUsers,
+    FaPlug,
 } from 'react-icons/fa6';
+import { FaBoxes, FaCogs, FaGlobe, FaPaperPlane, FaTextHeight, FaToolbox } from 'react-icons/fa';
 
 const screen = (load: () => Promise<{ default: ComponentType }>, namespaces: string[]) =>
     Object.assign(
@@ -90,6 +92,34 @@ const ScheduleEditContainer = screen(
 const HistoricalGraphsContainer = screen(
     () => import('@/components/server/metrics/HistoricalGraphsContainer'),
     ['server/metrics'],
+);
+const MinecraftModpacksContainer = screen(
+    () => import('@/components/server/minecraft/modpacks/ModpackContainer'),
+    [],
+);
+const MinecraftPluginsContainer = screen(
+    () => import('@/components/server/minecraft/plugins/PluginContainer'),
+    [],
+);
+const MinecraftModsContainer = screen(
+    () => import('@/components/server/minecraft/mods/ModContainer'),
+    [],
+);
+const MinecraftDatapacksContainer = screen(
+    () => import('@/components/server/minecraft/datapacks/DatapackContainer'),
+    [],
+);
+const MinecraftVersionsContainer = screen(
+    () => import('@/components/server/minecraft/versions/VersionContainer'),
+    [],
+);
+const MinecraftConfigsContainer = screen(
+    () => import('@/components/server/minecraft/config/ConfigEditorContainer'),
+    [],
+);
+const MinecraftWorldsContainer = screen(
+    () => import('@/components/server/minecraft/worlds/WorldContainer'),
+    [],
 );
 
 interface RouteDefinition {
@@ -215,6 +245,14 @@ export default {
                 component: HistoricalGraphsContainer,
                 icon: FaChartLine,
             },
+            {
+                route: 'minecraft/versions/*',
+                permission: 'file.*',
+                name: 'Versions (MC)',
+                component: MinecraftVersionsContainer,
+                icon: FaPaperPlane,
+                nestId: 1,
+            },
         ],
         management: [
             {
@@ -242,10 +280,58 @@ export default {
                 permission: 'backup.*',
                 name: 'server.backups',
                 component: BackupContainer,
+                icon: FaBoxes,
+            },
+            {
+                route: 'minecraft/modpacks/*',
+                permission: 'file.*',
+                name: 'Modpacks (MC)',
+                component: MinecraftModpacksContainer,
                 icon: FaBoxArchive,
+                nestId: 1,
+            },
+            {
+                route: 'minecraft/plugins/*',
+                permission: 'file.*',
+                name: 'Plugins (MC)',
+                component: MinecraftPluginsContainer,
+                icon: FaPlug,
+                nestId: 1,
+            },
+            {
+                route: 'minecraft/mods/*',
+                permission: 'file.*',
+                name: 'Mods (MC)',
+                component: MinecraftModsContainer,
+                icon: FaCogs,
+                nestId: 1,
+            },
+            {
+                route: 'minecraft/datapacks/*',
+                permission: 'file.*',
+                name: 'Datapacks (MC)',
+                component: MinecraftDatapacksContainer,
+                icon: FaToolbox,
+                nestId: 1,
             },
         ],
         administration: [
+            {
+                route: 'minecraft/configs/*',
+                permission: 'file.*',
+                name: 'Configs (MC)',
+                component: MinecraftConfigsContainer,
+                icon: FaTextHeight,
+                nestId: 1,
+            },
+            {
+                route: 'minecraft/worlds/*',
+                permission: 'file.*',
+                name: 'Worlds (MC)',
+                icon: FaGlobe,
+                component: MinecraftWorldsContainer,
+                nestId: 1,
+            },
             {
                 route: 'users/*',
                 permission: 'user.*',

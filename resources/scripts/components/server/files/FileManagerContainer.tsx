@@ -16,6 +16,7 @@ import useFileManagerSwr from '@/plugins/useFileManagerSwr';
 import FileManagerStatus from '@/components/server/files/FileManagerStatus';
 import MassActionsBar from '@/components/server/files/MassActionsBar';
 import UploadButton from '@/components/server/files/UploadButton';
+import IconChangerButton from '@/components/elements/minecraft/IconChanger/IconChangerButton';
 import ServerContentBlock from '@/reviactyl/elements/ServerContentBlock';
 import { useStoreActions, useStoreState } from '@/state/hooks';
 import ErrorBoundary from '@/reviactyl/elements/ErrorBoundary';
@@ -241,6 +242,7 @@ export default () => {
                                 <UrlDownloadButton />
                                 <NewDirectoryButton />
                                 <UploadButton />
+                                <IconChangerButton />
                                 <Tooltip content={t('new-file')}>
                                     <Button.Text
                                         onClick={() => navigate(`/server/${id}/files/new${hash}`)}

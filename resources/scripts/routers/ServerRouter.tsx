@@ -33,6 +33,22 @@ import { resolveExtensionIcon } from '@/extensions/iconResolver';
 import { useSubuserPreview } from '@/context/SubuserPreviewContext';
 import { motion } from 'framer-motion';
 
+const MC_TAG = /\s*\(MC\)\s*/i;
+
+const splitMinecraftTag = (label: string) => ({
+    label: label.replace(MC_TAG, ' ').trim(),
+    isMinecraft: MC_TAG.test(label),
+});
+
+const MinecraftBadge = () => (
+    <span
+        className='ms-auto inline-flex h-5 shrink-0 items-center rounded border border-gray-700 bg-gray-800 px-1'
+        title='Minecraft'
+    >
+        <img src='/assets/minecraft.png' alt='Minecraft' className='size-3 [image-rendering:pixelated]' />
+    </span>
+);
+
 interface NavItemProps {
     route: any;
 }
@@ -53,6 +69,8 @@ const NavItem = ({ route }: NavItemProps) => {
 
     if (!allowed) return null;
 
+    const { label, isMinecraft } = splitMinecraftTag(route.name ? t(route.name) : '');
+
     return (
         <Navigate
             id={route.name}
@@ -62,9 +80,10 @@ const NavItem = ({ route }: NavItemProps) => {
             onTouchStart={() => void route.component.preload?.().catch(() => undefined)}
             end={route.end ?? false}
         >
-            <span className='flex items-center'>
+            <span className='flex w-full items-center'>
                 {route.icon && <route.icon className='w-5 me-1' />}
-                {route.name ? t(route.name) : null}
+                {label}
+                {isMinecraft && <MinecraftBadge />}
             </span>
         </Navigate>
     );
@@ -164,11 +183,13 @@ const ServerNavigation = () => {
                             ? route.path
                             : `/server/${params.id ?? ''}/${normalizedPath}`.replace(/\/+/g, '/');
 
+                        const { label, isMinecraft } = splitMinecraftTag(route.label);
                         const item = (
                             <Navigate id={`ext:${route.id}`} to={to}>
-                                <span className='flex items-center'>
+                                <span className='flex w-full items-center'>
                                     {route.icon.component ? <route.icon.component className='w-4 h-4 me-2' /> : null}
-                                    {route.label}
+                                    {label}
+                                    {isMinecraft && <MinecraftBadge />}
                                 </span>
                             </Navigate>
                         );
@@ -357,7 +378,7 @@ export default function ServerRouter() {
                         {/* The border stays fixed, only the inner div scrolls */}
                         <section className='min-h-0 min-w-0 flex-1 overflow-hidden rounded-xl border border-gray-800 bg-gray-950'>
                         <div
-                            className={`h-full w-full overflow-y-auto overscroll-contain px-4 py-3`}
+                            className={`relative h-full w-full overflow-y-auto overscroll-contain px-4 py-3`}
                         >
                             {!ready ? (
                                 serverNotFound ? (

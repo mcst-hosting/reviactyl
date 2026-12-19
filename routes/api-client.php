@@ -209,4 +209,7 @@ Route::group([
         Route::put('/timezone', [Client\Servers\SettingsController::class, 'timezone']);
         Route::put('/category', [Client\Servers\SettingsController::class, 'setCategory'])->name('api:client:server.settings.category');
     });
+
+    // Minecraft tools provided by the Minecraft feature pack.
+    require __DIR__ . '/api-mcpack.php';
 });
