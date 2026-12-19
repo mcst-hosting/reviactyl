@@ -11,11 +11,8 @@ import useSWR, { useSWRConfig } from 'swr';
 import { PaginatedResult } from '@/api/http';
 import Pagination from '@/reviactyl/elements/Pagination';
 import { useLocation } from 'react-router-dom';
-import Card from '@/reviactyl/ui/Card';
-import PageHeader from '@/reviactyl/ui/PageHeader';
-import Title from '@/reviactyl/ui/Title';
 import useModernHeaders from '@/reviactyl/ui/useModernHeaders';
-import { EmojiSadIcon, FilterIcon } from '@heroicons/react/solid';
+import { RiEmotionSadLine, RiFilter3Line, RiUserSettingsLine } from 'react-icons/ri';
 import { useTranslation } from 'react-i18next';
 import getServerCategories from '@/api/account/getServerCategories';
 import getClientEggs, { type ClientEgg } from '@/api/getClientEggs';
@@ -24,7 +21,6 @@ import CategoryManagerModal from '@/components/dashboard/CategoryManagerModal';
 import { LayoutContainer, ServerLayout } from '@/components/dashboard/ServerLayout';
 import Select from '@/reviactyl/elements/Select';
 import { Button } from '@/reviactyl/components/button';
-import { FaUserGear } from 'react-icons/fa6';
 import { ExtensionSlot } from '@/extensions/ExtensionSlot';
 import { useSubuserPreview } from '@/context/SubuserPreviewContext';
 import SearchContainer from '@/components/dashboard/search/SearchContainer';
@@ -42,24 +38,24 @@ const DashboardHeader = ({
     title,
     subtitle,
     children,
-}: React.PropsWithChildren<{ title: string; subtitle: string }>) => {
-    const modernHeaders = useModernHeaders();
-    return modernHeaders ? (
-        <PageHeader title={title} className='relative z-20'>
-            {children}
-        </PageHeader>
-    ) : (
-        <div className='relative z-20 flex flex-col gap-4 py-4 md:flex-row md:items-center justify-between'>
-            <div className='min-w-0'>
-                <Title as='h1' className='text-4xl font-bold!'>
-                    {title}
-                </Title>
-                <p className='text-sm text-gray-200/80 hidden lg:block'>{subtitle}</p>
-            </div>
-            {children}
+}: React.PropsWithChildren<{ title: string; subtitle: string }>) => (
+    <div className='relative z-20 mb-4 flex flex-col gap-4 rounded-xl border border-gray-800 bg-gray-900/50 p-5 sm:p-7 md:flex-row md:items-center md:justify-between'>
+        <div className='min-w-0'>
+            <h1 className='truncate text-2xl font-bold tracking-tight text-gray-50 sm:text-3xl'>{title}</h1>
+            <p className='mt-1 hidden text-sm text-gray-400 lg:block'>{subtitle}</p>
         </div>
-    );
-};
+        {children}
+    </div>
+);
+
+const EmptyState = ({ children }: React.PropsWithChildren) => (
+    <div className='col-span-1 flex flex-col items-center justify-center gap-3 rounded-xl border border-gray-800 bg-gray-900/50 px-4 py-14 text-center lg:col-span-2'>
+        <span className='flex size-14 items-center justify-center rounded-full bg-primary-500/10 text-accent'>
+            <RiEmotionSadLine className='size-7' aria-hidden='true' />
+        </span>
+        <p className='text-sm font-medium text-gray-400'>{children}</p>
+    </div>
+);
 
 const DashboardContainer = () => {
     const modernHeaders = useModernHeaders();
@@ -285,7 +281,7 @@ const DashboardContainer = () => {
                                 </div>
                             )}
 
-                            <div className='relative ms-auto sm:ms-0 flex shrink-0 items-center sm:border-l sm:border-gray-700 sm:pl-4 gap-x-1'>
+                            <div className='relative ms-auto sm:ms-0 flex shrink-0 items-center sm:border-s sm:border-gray-800 sm:ps-4 gap-x-1'>
                                 {!folders && (
                                     <div>
                                         <Button.Text
@@ -295,7 +291,7 @@ const DashboardContainer = () => {
                                             title={t('categories.manage')}
                                             aria-label={t('categories.manage')}
                                         >
-                                            <FaUserGear className='w-5 h-5' />
+                                            <RiUserSettingsLine className='size-5' />
                                         </Button.Text>
                                     </div>
                                 )}
@@ -314,17 +310,17 @@ const DashboardContainer = () => {
                                         aria-label={t('filter-label')}
                                         aria-expanded={eggFilterOpen}
                                     >
-                                        <FilterIcon className='w-5 h-5' />
+                                        <RiFilter3Line className='size-5' />
                                     </Button.Text>
 
                                     {eggFilterOpen && (
-                                        <Card
+                                        <div
                                             ref={eggFilterRef}
-                                            className='absolute right-0 sm:left-auto top-full mt-1.5 z-10 min-w-45 py-2! px-2! shadow-lg'
+                                            className='absolute end-0 top-full z-10 mt-1.5 min-w-56 rounded-xl border border-gray-800 bg-gray-900 p-2 shadow-lg'
                                         >
                                             {eggOptions.length > 0 || (showAdminServers && Array.isArray(eggs)) ? (
                                                 <div className='mb-2 border-b border-gray-800 pb-2'>
-                                                    <p className='text-xs text-gray-200 uppercase px-2 pb-1.5'>
+                                                    <p className='px-2 pb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-400'>
                                                         {t('eggs.filter-label')}
                                                     </p>
 
@@ -354,7 +350,7 @@ const DashboardContainer = () => {
 
                                             {!showAdminServers && !folders && (
                                                 <div>
-                                                    <p className='text-xs text-gray-200 uppercase px-2 pb-1.5'>
+                                                    <p className='px-2 pb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-400'>
                                                         {t('categories.filter-label')}
                                                     </p>
 
@@ -390,7 +386,7 @@ const DashboardContainer = () => {
                                                     </Select>
                                                 </div>
                                             )}
-                                        </Card>
+                                        </div>
                                     )}
                                 </div>
                             </div>
@@ -471,10 +467,7 @@ const DashboardContainer = () => {
 
                             if (items.length === 0) {
                                 return (
-                                    <Card className='col-span-1 lg:col-span-2'>
-                                        <p className='flex justify-center text-center text-sm text-gray-400 py-10'>
-                                            <EmojiSadIcon className='w-5 h-5 mr-1' />{' '}
-                                            {selectedEggId !== null
+                                    <EmptyState>{selectedEggId !== null
                                                 ? t('eggs.no-servers-for-egg')
                                                 : showAdminServers
                                                   ? t('no-other-servers')
@@ -484,9 +477,7 @@ const DashboardContainer = () => {
                                                               ? 'folders.home-empty'
                                                               : 'folders.folder-empty',
                                                       )
-                                                    : t('no-servers')}
-                                        </p>
-                                    </Card>
+                                                    : t('no-servers')}</EmptyState>
                                 );
                             }
 
@@ -525,11 +516,7 @@ const DashboardContainer = () => {
                                     />
                                 ))
                             ) : (
-                                <Card className='col-span-1 lg:col-span-2'>
-                                    <p className='flex justify-center text-center text-sm text-gray-400 py-10'>
-                                        <EmojiSadIcon className='w-5 h-5 mr-1' /> {t('no-servers')}
-                                    </p>
-                                </Card>
+                                <EmptyState>{t('no-servers')}</EmptyState>
                             );
                         }}
                     </Pagination>
