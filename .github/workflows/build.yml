@@ -88,7 +88,3 @@ jobs:
           path: ${{ env.STORE_PATH }}
           key: ${{ steps.pnpm-cache.outputs.cache-primary-key }}
       - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        if: matrix.shard == 4 && steps.chromium-cache.outputs.cache-hit != 'true'
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ steps.chromium-cache.outputs.cache-primary-key }}
