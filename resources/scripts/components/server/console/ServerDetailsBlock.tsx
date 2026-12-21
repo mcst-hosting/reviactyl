@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { bytesToString, ip } from '@/lib/formatters';
+import { bytesToString, ip, mbToBytes } from '@/lib/formatters';
 import { ServerContext } from '@/state/server';
 import { SocketEvent, SocketRequest } from '@/components/server/events';
 import UptimeDuration from '@/components/server/UptimeDuration';
@@ -8,10 +8,10 @@ import useWebsocketEvent from '@/plugins/useWebsocketEvent';
 import classNames from 'classnames';
 import { capitalize } from '@/lib/strings';
 import { useTranslation } from 'react-i18next';
-import { FaGlobe, FaClock, FaCloudArrowDown, FaCloudArrowUp } from 'react-icons/fa6';
+import { RiGlobalLine, RiHardDrive2Line, RiHashtag, RiTimeLine } from 'react-icons/ri';
 import Blur from '@/reviactyl/ui/Blur';
 
-type Stats = Record<'memory' | 'cpu' | 'disk' | 'uptime' | 'rx' | 'tx', number>;
+type Stats = Record<'disk' | 'uptime', number>;
 
 const getBackgroundColor = (value: number, max: number | null): string | undefined => {
     const delta = !max ? 0 : value / max;
@@ -28,11 +28,13 @@ const getBackgroundColor = (value: number, max: number | null): string | undefin
 
 const ServerDetailsBlock = ({ className }: { className?: string }) => {
     const { t } = useTranslation('server/console');
-    const [stats, setStats] = useState<Stats>({ memory: 0, cpu: 0, disk: 0, uptime: 0, tx: 0, rx: 0 });
+    const [stats, setStats] = useState<Stats>({ disk: 0, uptime: 0 });
 
     const status = ServerContext.useStoreState((state) => state.status.value);
     const connected = ServerContext.useStoreState((state) => state.socket.connected);
     const instance = ServerContext.useStoreState((state) => state.socket.instance);
+    const supportId = ServerContext.useStoreState((state) => state.server.data!.id);
+    const diskLimit = ServerContext.useStoreState((state) => state.server.data!.limits.disk);
 
     const allocation = ServerContext.useStoreState((state) => {
         const match = state.server.data!.allocations.find((allocation) => allocation.isDefault);
@@ -57,22 +59,20 @@ const ServerDetailsBlock = ({ className }: { className?: string }) => {
         }
 
         setStats({
-            memory: stats.memory_bytes,
-            cpu: stats.cpu_absolute,
             disk: stats.disk_bytes,
-            tx: stats.network.tx_bytes,
-            rx: stats.network.rx_bytes,
             uptime: stats.uptime || 0,
         });
     });
 
+    const diskLimitBytes = diskLimit ? mbToBytes(diskLimit) : null;
+
     return (
         <div className={classNames('grid grid-cols-6 gap-2 md:gap-4', className)}>
-            <StatBlock icon={FaGlobe} title={t('address')} copyOnClick={allocation}>
+            <StatBlock icon={RiGlobalLine} title={t('address')} copyOnClick={allocation}>
                 <Blur>{allocation}</Blur>
             </StatBlock>
             <StatBlock
-                icon={FaClock}
+                icon={RiTimeLine}
                 title={t('uptime')}
                 color={
                     connected && status
@@ -88,11 +88,18 @@ const ServerDetailsBlock = ({ className }: { className?: string }) => {
                     capitalize(status)
                 )}
             </StatBlock>
-            <StatBlock icon={FaCloudArrowDown} title={t('network-inbound')}>
-                {status === 'offline' ? <span className={'text-gray-400'}>Offline</span> : bytesToString(stats.rx)}
+            <StatBlock
+                icon={RiHardDrive2Line}
+                title={diskLimitBytes ? 'Disk Usage' : 'Disk Usage (Unmetered)'}
+                color={getBackgroundColor(stats.disk, diskLimitBytes)}
+            >
+                <span dir='ltr'>
+                    {bytesToString(stats.disk)}
+                    <span className='text-gray-400'> {diskLimitBytes ? <span className='text-xs'> {bytesToString(diskLimitBytes)} </span> : null}</span>
+                </span>
             </StatBlock>
-            <StatBlock icon={FaCloudArrowUp} title={t('network-outbound')}>
-                {status === 'offline' ? <span className={'text-gray-400'}>Offline</span> : bytesToString(stats.tx)}
+            <StatBlock icon={RiHashtag} title={'Support ID'} copyOnClick={supportId}>
+                {supportId}
             </StatBlock>
         </div>
     );

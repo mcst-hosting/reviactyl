@@ -32,6 +32,7 @@ import { useExtensions } from '@/extensions/useExtensions';
 import { resolveExtensionIcon } from '@/extensions/iconResolver';
 import { useSubuserPreview } from '@/context/SubuserPreviewContext';
 import { motion } from 'framer-motion';
+import TopConsoleDetails from '@/components/server/TopConsoleDetails';
 
 const MC_TAG = /\s*\(MC\)\s*/i;
 
@@ -375,96 +376,97 @@ export default function ServerRouter() {
                             )}
                         </motion.div>
 
-                        {/* The border stays fixed, only the inner div scrolls */}
                         <section className='min-h-0 min-w-0 flex-1 overflow-hidden rounded-xl border border-gray-800 bg-gray-950'>
-                        <div
-                            className={`relative h-full w-full overflow-y-auto overscroll-contain px-4 py-3`}
-                        >
-                            {!ready ? (
-                                serverNotFound ? (
-                                    <NotFound />
-                                ) : error ? (
-                                    <ServerError message={error} />
-                                ) : (
-                                    <Spinner size='large' centered />
-                                )
-                            ) : (
-                                <>
-                                    <InstallListener />
-                                    <TransferListener />
-                                    <WebsocketHandler />
-
-                                    {inConflictState &&
-                                    (!rootAdmin || !location.pathname.endsWith(`/server/${id}/`)) ? (
-                                        <ConflictStateRenderer />
+                            <div
+                                className={`relative h-full w-full overflow-y-auto overscroll-contain pb-4`}
+                            >
+                                {!ready ? (
+                                    serverNotFound ? (
+                                        <NotFound />
+                                    ) : error ? (
+                                        <ServerError message={error} />
                                     ) : (
-                                        <ErrorBoundary>
-                                            <ExtensionLayout
-                                                name='server:details'
-                                                disabled={!!session}
-                                                fallback={<TopServerDetails />}
-                                                context={{ eggId: serverEggId, nestId: serverNestId }}
-                                                componentProps={{ server }}
-                                            />
-                                            {!session && (
-                                                <ExtensionSlot
-                                                    name='server:router:above'
-                                                    context={{
-                                                        eggId: serverEggId,
-                                                        nestId: serverNestId,
-                                                    }}
-                                                />
-                                            )}
-                                            <Announcement placement='server' server={uuid} />
-                                            <MaintenanceAlert />
+                                        <Spinner size='large' centered />
+                                    )
+                                ) : (
+                                    <>
+                                        <InstallListener />
+                                        <TransferListener />
+                                        <WebsocketHandler />
 
-                                            <Routes location={location}>
-                                                {allRoutes
-                                                    .filter(routeAllowed)
-                                                    .map(({ route, permission, component: Component }) => (
-                                                        <Route
-                                                            key={route}
-                                                            path={route}
-                                                            element={
-                                                                <PermissionRoute permission={permission}>
-                                                                    <Spinner.Suspense>
-                                                                        <Component />
-                                                                    </Spinner.Suspense>
-                                                                </PermissionRoute>
-                                                            }
+                                        {inConflictState &&
+                                            (!rootAdmin || !location.pathname.endsWith(`/server/${id}/`)) ? (
+                                            <ConflictStateRenderer />
+                                        ) : (
+                                            <ErrorBoundary>
+                                                {(!rootAdmin || !/^\/server\/[^/]+\/?$/.test(location.pathname)) ? (
+                                                    <TopServerDetails />
+                                                ) : (
+                                                    <div className='px-4'>
+                                                        <TopConsoleDetails />
+                                                    </div>
+                                                )}
+                                                <div className='px-4'>
+                                                    {!session && (
+                                                        <ExtensionSlot
+                                                            name='server:router:above'
+                                                            context={{
+                                                                eggId: serverEggId,
+                                                                nestId: serverNestId,
+                                                            }}
                                                         />
-                                                    ))}
+                                                    )}
+                                                    <Announcement placement='server' server={uuid} />
+                                                    <MaintenanceAlert />
 
-                                                {!session &&
-                                                    injectedRoutes.map(({ path, element, permission }) => (
-                                                        <Route
-                                                            key={`extension:${path}`}
-                                                            path={path}
-                                                            element={
-                                                                <PermissionRoute key={path} permission={permission}>
-                                                                    {element}
-                                                                </PermissionRoute>
-                                                            }
+                                                    <Routes location={location}>
+                                                        {allRoutes
+                                                            .filter(routeAllowed)
+                                                            .map(({ route, permission, component: Component }) => (
+                                                                <Route
+                                                                    key={route}
+                                                                    path={route}
+                                                                    element={
+                                                                        <PermissionRoute permission={permission}>
+                                                                            <Spinner.Suspense>
+                                                                                <Component />
+                                                                            </Spinner.Suspense>
+                                                                        </PermissionRoute>
+                                                                    }
+                                                                />
+                                                            ))}
+
+                                                        {!session &&
+                                                            injectedRoutes.map(({ path, element, permission }) => (
+                                                                <Route
+                                                                    key={`extension:${path}`}
+                                                                    path={path}
+                                                                    element={
+                                                                        <PermissionRoute key={path} permission={permission}>
+                                                                            {element}
+                                                                        </PermissionRoute>
+                                                                    }
+                                                                />
+                                                            ))}
+
+                                                        <Route path='*' element={<NotFound />} />
+                                                    </Routes>
+
+                                                    {!session && (
+                                                        <ExtensionSlot
+                                                            name='server:router:below'
+                                                            context={{
+                                                                eggId: serverEggId,
+                                                                nestId: serverNestId,
+                                                            }}
                                                         />
-                                                    ))}
-
-                                                <Route path='*' element={<NotFound />} />
-                                            </Routes>
-
-                                            {!session && (
-                                                <ExtensionSlot
-                                                    name='server:router:below'
-                                                    context={{
-                                                        eggId: serverEggId,
-                                                        nestId: serverNestId,
-                                                    }}
-                                                />
-                                            )}
-                                        </ErrorBoundary>
-                                    )}
-                                </>
-                            )}
-                        </div>
+                                                    )}
+                                                </div>
+                                            </ErrorBoundary>
+                                        )}
+                                    </>
+                                )}
+                            </div>
                         </section>
                     </div>
                 </RouterContainer>

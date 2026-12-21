@@ -1,34 +1,32 @@
 @reference "#reviactyl";
 
 .button {
-    @apply px-4 py-2 inline-flex items-center justify-center;
-    @apply rounded-ui text-base font-semibold transition-all duration-100 hover:shadow-md;
-    @apply focus:ring-[3px] focus:ring-offset-2 focus:ring-offset-gray-700 focus:ring-current/50;
+    @apply px-4 py-2 inline-flex items-center justify-center gap-2 border border-transparent;
+    @apply rounded-lg text-sm font-medium transition-colors duration-150;
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-current/50;
 
-    /* Sizing Controls */
     &.small {
-        @apply px-4 py-0 h-8 font-normal text-sm focus:ring-2;
+        @apply px-3 py-0 h-8 text-sm;
     }
 
     &.large {
-        @apply px-5 py-3;
+        @apply px-5 py-2.5 text-base;
     }
 
     &.secondary {
-        @apply text-gray-100 bg-transparent;
+        @apply text-gray-100 bg-transparent border-gray-700;
 
         &:disabled {
-            @apply text-muted;
             background: transparent !important;
         }
     }
 
     &:disabled {
-        @apply cursor-not-allowed;
+        @apply cursor-not-allowed opacity-50;
     }
 
     &.square {
-        @apply p-0 w-12 h-12;
+        @apply p-0 w-10 h-10;
 
         &.small {
             @apply w-8 h-8;
@@ -38,65 +36,45 @@
 
 .primary {
     @apply bg-reviactyl text-on-primary;
-    @apply hover:bg-reviactyl active:bg-reviactyl focus:ring-reviactyl/75;
+    @apply enabled:hover:brightness-110 enabled:active:brightness-95 focus-visible:ring-reviactyl/60;
 
     &.secondary {
-        @apply enabled:hover:bg-reviactyl enabled:active:bg-reviactyl enabled:hover:text-on-primary enabled:active:text-on-primary;
-    }
-
-    &:disabled {
-        @apply bg-reviactyl text-on-primary/60;
+        @apply enabled:hover:bg-reviactyl enabled:active:bg-reviactyl enabled:hover:text-on-primary enabled:active:text-on-primary enabled:hover:border-transparent;
     }
 }
 
 .text {
-    @apply bg-secondary text-on-secondary;
-    @apply enabled:hover:bg-secondary enabled:active:bg-secondary focus:ring-secondary/50;
+    @apply bg-secondary text-on-secondary border-gray-700;
+    @apply enabled:hover:brightness-125 enabled:active:brightness-110 focus-visible:ring-secondary/50;
 
     &.secondary {
         @apply enabled:hover:bg-secondary enabled:active:bg-secondary enabled:hover:text-on-secondary enabled:active:text-on-secondary;
     }
 
-    &:disabled {
-        @apply bg-secondary text-on-secondary/60;
-    }
-
     :where(:global(html:not(.dark))) & {
-        @apply bg-gray-800 text-gray-100 focus:ring-gray-500/50;
-        @apply enabled:hover:bg-gray-700 enabled:active:bg-gray-700;
+        @apply bg-gray-800 text-gray-100 focus-visible:ring-gray-500/50;
+        @apply enabled:hover:bg-gray-700 enabled:active:bg-gray-700 enabled:hover:brightness-100;
 
         &.secondary {
             @apply enabled:hover:bg-gray-700 enabled:active:bg-gray-700 enabled:hover:text-gray-100 enabled:active:text-gray-100;
-        }
-
-        &:disabled {
-            @apply bg-gray-800 text-gray-100/60;
         }
     }
 }
 
 .danger {
     @apply bg-danger text-on-danger;
-    @apply hover:bg-danger active:bg-danger focus:ring-danger/75;
+    @apply enabled:hover:brightness-110 enabled:active:brightness-95 focus-visible:ring-danger/60;
 
     &.secondary {
-        @apply enabled:hover:bg-danger enabled:active:bg-danger enabled:hover:text-on-danger enabled:active:text-on-danger;
-    }
-
-    &:disabled {
-        @apply bg-danger text-on-danger/60;
+        @apply enabled:hover:bg-danger enabled:active:bg-danger enabled:hover:text-on-danger enabled:active:text-on-danger enabled:hover:border-transparent;
     }
 }
 
 .success {
     @apply bg-success text-on-success;
-    @apply hover:bg-success active:bg-success focus:ring-success/75;
+    @apply enabled:hover:brightness-110 enabled:active:brightness-95 focus-visible:ring-success/60;
 
     &.secondary {
-        @apply enabled:hover:bg-success enabled:active:bg-success enabled:hover:text-on-success enabled:active:text-on-success;
-    }
-
-    &:disabled {
-        @apply bg-success text-on-success/60;
+        @apply enabled:hover:bg-success enabled:active:bg-success enabled:hover:text-on-success enabled:active:text-on-success enabled:hover:border-transparent;
     }
 }

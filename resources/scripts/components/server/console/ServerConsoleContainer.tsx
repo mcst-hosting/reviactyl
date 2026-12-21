@@ -1,6 +1,6 @@
 import { lazy, memo } from 'react';
 import { ServerContext } from '@/state/server';
-import ServerContentBlock from '@/reviactyl/elements/ServerContentBlock';
+import PageContentBlock from '@/reviactyl/elements/PageContentBlock';
 import isEqual from 'react-fast-compare';
 import Spinner from '@/reviactyl/elements/Spinner';
 import Features from '@feature/Features';
@@ -26,7 +26,7 @@ const ServerConsoleContainer = () => {
     const statsHistory = useStatsHistory();
 
     return (
-        <ServerContentBlock title={t('title')}>
+        <PageContentBlock title={t('title')}>
             {(isNodeUnderMaintenance || isInstalling || isTransferring) && (
                 <Alert type={'warning'} className={'mb-4'}>
                     {isNodeUnderMaintenance
@@ -52,7 +52,7 @@ const ServerConsoleContainer = () => {
             </div>
             <ExtensionSlot name='server:console:below' context={{ eggId, nestId }} />
             <Features enabled={eggFeatures} />
-        </ServerContentBlock>
+        </PageContentBlock>
     );
 };
 
