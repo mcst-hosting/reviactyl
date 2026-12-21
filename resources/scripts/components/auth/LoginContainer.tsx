@@ -16,7 +16,7 @@ import Reaptcha from 'reaptcha';
 import Turnstile, { type TurnstileHandle } from '@/reviactyl/elements/Turnstile';
 import useFlash from '@/plugins/useFlash';
 import Spinner from '@/reviactyl/elements/Spinner';
-import { KeyIcon, UserIcon } from '@heroicons/react/solid';
+import { RiFingerprintLine, RiLockPasswordLine, RiUserLine } from 'react-icons/ri';
 import { useTranslation } from 'react-i18next';
 import OAuthButtons from '@/components/auth/OAuthButtons';
 import PasswordVisibilityButton from '@/components/auth/PasswordVisibilityButton';
@@ -39,7 +39,7 @@ function LoginContainer() {
             destinationPrepared.current = false;
         });
     };
-    const primaryButtonClass = 'w-full !py-3';
+    const primaryButtonClass = 'w-full h-11';
     const ref = useRef<Reaptcha>(null);
     const turnstileRef = useRef<TurnstileHandle>(null);
     const [token, setToken] = useState('');
@@ -196,17 +196,17 @@ function LoginContainer() {
                     className='flex w-full'
                     onFocusCapture={prepareDestination}
                 >
-                    <Field
-                        icon={UserIcon}
-                        type={'text'}
-                        placeholder={t('username-label')}
-                        label={t('username-label')}
-                        name={'username'}
-                        disabled={isSubmitting}
-                    />
-                    <div className='mt-3'>
+                    <div className='space-y-4'>
                         <Field
-                            icon={KeyIcon}
+                            icon={RiUserLine}
+                            type={'text'}
+                            placeholder={t('username-label')}
+                            label={t('username-label')}
+                            name={'username'}
+                            disabled={isSubmitting}
+                        />
+                        <Field
+                            icon={RiLockPasswordLine}
                             label={t('password-label')}
                             type={show ? 'text' : 'password'}
                             placeholder={t('password-label')}
@@ -226,25 +226,31 @@ function LoginContainer() {
                             {t('login-button')}
                         </Button>
                     </div>
-                    <div className='mt-3'>
-                        <Button.Text
-                            className={primaryButtonClass}
-                            type={'button'}
-                            disabled={isSubmitting}
-                            onClick={() => performPasskeyLogin(values.username, setSubmitting)}
-                        >
-                            <span className='relative flex w-full items-center justify-center'>
-                                <span className={isPasskeySubmitting ? 'invisible leading-6' : 'leading-6'}>
-                                    {t('passkey-button')}
-                                </span>
-                                {isPasskeySubmitting && (
-                                    <span className='absolute inset-0 flex items-center justify-center'>
-                                        <Spinner size={'small'} />
-                                    </span>
-                                )}
-                            </span>
-                        </Button.Text>
+                    <div className='my-4 flex items-center gap-3 text-xs uppercase tracking-wider text-gray-500'>
+                        <span className='h-px flex-1 bg-gray-800' />
+                        {t('or', { defaultValue: 'or' })}
+                        <span className='h-px flex-1 bg-gray-800' />
                     </div>
+                    <Button.Text
+                        className={primaryButtonClass}
+                        type={'button'}
+                        disabled={isSubmitting}
+                        onClick={() => performPasskeyLogin(values.username, setSubmitting)}
+                    >
+                        <span className='relative flex w-full items-center justify-center'>
+                            <span
+                                className={`inline-flex items-center gap-2 leading-6 ${isPasskeySubmitting ? 'invisible' : ''}`}
+                            >
+                                <RiFingerprintLine className='size-5' aria-hidden='true' />
+                                {t('passkey-button')}
+                            </span>
+                            {isPasskeySubmitting && (
+                                <span className='absolute inset-0 flex items-center justify-center'>
+                                    <Spinner size={'small'} />
+                                </span>
+                            )}
+                        </span>
+                    </Button.Text>
 
                     <OAuthButtons
                         google={socialSettings.google}
@@ -276,17 +282,17 @@ function LoginContainer() {
                             />
                         </div>
                     )}
-                    <div className='mt-3 flex flex-col items-center gap-2'>
+                    <div className='mt-6 flex flex-col items-center gap-2 border-t border-gray-800 pt-5'>
                         <Link
                             to={'/auth/password'}
-                            className='text-sm tracking-wide text-accent no-underline hover:underline'
+                            className='text-sm font-medium text-accent no-underline hover:underline'
                         >
                             {t('forgot-password.label')}
                         </Link>
                         {registrationEnabled && (
                             <Link
                                 to={'/auth/register'}
-                                className='text-xs tracking-wide text-gray-400 no-underline hover:text-gray-300'
+                                className='text-sm text-gray-400 no-underline transition-colors hover:text-gray-50'
                             >
                                 {t('register.create-link')}
                             </Link>
