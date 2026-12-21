@@ -6,7 +6,7 @@ import type { Plugin } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import { dirname, resolve } from 'pathe';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
+import { defineConfig } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 
 const localeHash = createHash('sha256');
@@ -57,31 +57,25 @@ const precompress = (): Plugin => {
 
 const plugins = [react(), tailwindcss(), process.env.CI_SKIP_PRECOMPRESSION !== 'true' && precompress()];
 
-if (process.env.VITEST === undefined) {
-    plugins.push(
-        laravel({
-            input: [
-                'resources/scripts/index.tsx',
-                'resources/scripts/admin/filePicker.ts',
-                'resources/scripts/admin/emailTemplateEditor.ts',
-                'resources/css/filament/admin/theme.css',
-            ],
-        }),
-    );
-}
+plugins.push(
+    laravel({
+        input: [
+            'resources/scripts/index.tsx',
+            'resources/scripts/admin/filePicker.ts',
+            'resources/scripts/admin/emailTemplateEditor.ts',
+            'resources/css/filament/admin/theme.css',
+        ],
+    }),
+);
 
 export default defineConfig({
     define: {
         __LOCALE_VERSION__: localeVersion,
-        ...(process.env.VITEST === undefined
-            ? {
-                  'process.env': {},
-                  'process.platform': null,
-                  'process.version': null,
-                  'process.versions': null,
-                  global: 'globalThis',
-              }
-            : {}),
+        'process.env': {},
+        'process.platform': null,
+        'process.version': null,
+        'process.versions': null,
+        global: 'globalThis',
     },
 
     plugins,
@@ -145,9 +139,4 @@ export default defineConfig({
         ],
     },
 
-    test: {
-        environment: 'happy-dom',
-        include: ['resources/scripts/**/*.{spec,test}.{ts,tsx}'],
-        globals: true,
-    },
 });

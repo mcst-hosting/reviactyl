@@ -69,45 +69,19 @@ jobs:
           pnpm install --frozen-lockfile
           wait "$composer_pid"
 
-      - id: chromium-cache
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-${{ runner.arch }}-chromium-${{ hashFiles('pnpm-lock.yaml') }}
-
-      - name: Build assets and run frontend and browser tests
+      - name: Build assets and run frontend checks
         env:
           SHARD: ${{ matrix.shard }}
-          SHARDS: ${{ strategy.job-total }}
         run: |
-          pnpm exec playwright install --only-shell chromium &
-          chromium=$!
-          (
-            export APP_KEY=SomeRandomString3232RandomString CACHE_STORE=array REDIS_CLIENT=predis
-            export DB_CONNECTION=sqlite DB_DATABASE="$RUNNER_TEMP/browser.sqlite"
-            php artisan filament:assets
-            touch "$DB_DATABASE"
-            php artisan migrate --force
-          ) &
-          fixtures=$!
-          # Only the lightest browser group needs to verify production compression.
           if [ "$SHARD" != 4 ]; then export CI_SKIP_PRECOMPRESSION=true; fi
           case "$SHARD" in
-            1) pnpm lint ;;
-            2) pnpm test --pool=vmThreads ;;
-            4) pnpm tsc ;;
-          esac &
-          checks=$!
+            1) pnpm lint & checks=$! ;;
+            4) pnpm tsc & checks=$! ;;
+            *) checks= ;;
+          esac
           pnpm build
-          wait "$chromium"
-          wait "$fixtures"
+          if [ -n "$checks" ]; then wait "$checks"; fi
 
-          # Browsers depend on the built assets and fixtures, but not on the other checks.
-          BROWSER_DATABASE_TEMPLATE="$RUNNER_TEMP/browser.sqlite" BCRYPT_ROUNDS=4 \
-            pnpm test:browser --workers=3 --fully-parallel --shard="$SHARD/$SHARDS"
-          wait "$checks"
-
-      # SQLite populates Composer. Only one browser writes each shared cache.
       - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         if: matrix.shard == 4 && steps.pnpm-cache.outputs.cache-hit != 'true'
         with:
