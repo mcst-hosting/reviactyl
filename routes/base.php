@@ -43,4 +43,4 @@ Route::prefix('preview')
     });
 
 Route::get('/{react}', [Base\IndexController::class, 'index'])
-    ->where('react', '^(?!(\/)?(api|auth|admin|preview|designify|daemon|docs)).+');
+    ->where('react', '^(?!(\/)?(api|auth|admin|preview|designify|daemon|docs|pma)).+');
