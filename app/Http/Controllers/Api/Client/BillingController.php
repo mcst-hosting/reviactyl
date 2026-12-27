@@ -46,7 +46,9 @@ class BillingController extends ClientApiController
         $key = trim((string) config('services.billing.api_key'));
         if (!$key) return ['enabled' => true, 'configured' => false, 'platform' => 'paymenter', 'serviceId' => $serviceId];
 
-        $response = Http::withToken($key)->acceptJson()->timeout(15)->get($url.'/api/v1/admin/services/'.urlencode($serviceId), ['include' => 'user,product,plan']);
+        // Paymenter's ServiceResource allows user, product, invoices, and properties;
+        // plan is not a service include in current Paymenter versions.
+        $response = Http::withToken($key)->acceptJson()->timeout(15)->get($url.'/api/v1/admin/services/'.urlencode($serviceId), ['include' => 'user,product,invoices,properties']);
         $response->throw();
         $payload = $response->json();
         $service = $payload['data'] ?? $payload;
@@ -54,10 +56,9 @@ class BillingController extends ClientApiController
         $attributes = is_array($service['attributes'] ?? null) ? $service['attributes'] : $service;
         $related = fn (string $name) => $this->included($payload, $service, $name);
         $product = $related('product');
-        $plan = $related('plan');
         $user = $related('user');
         $productAttributes = $product['attributes'] ?? $product ?? [];
-        $planAttributes = $plan['attributes'] ?? $plan ?? [];
+        $planAttributes = $this->findPaymenterPlan($url, $key, $product, $attributes);
         $userAttributes = $user['attributes'] ?? $user ?? [];
         $date = $attributes['expires_at'] ?? $attributes['next_due_date'] ?? $attributes['renews_at'] ?? null;
 
@@ -74,6 +75,61 @@ class BillingController extends ClientApiController
             'billingEmail' => $userAttributes['email'] ?? $server->user?->email, 'nextDueDate' => $date,
             'renewsAt' => $attributes['expires_at'] ?? $attributes['renews_at'] ?? $date, 'expiresAt' => $attributes['expires_at'] ?? null,
             'viewUrl' => $url.'/services/'.urlencode((string) ($service['id'] ?? $serviceId))];
+    }
+
+    private function findPaymenterPlan(string $url, string $key, ?array $product, array $service): array
+    {
+        $productId = $product['id'] ?? $product['attributes']['id'] ?? null;
+        if (!$productId) return [];
+
+        try {
+            $response = Http::withToken($key)->acceptJson()->timeout(15)->get(
+                $url.'/api/v1/admin/products/'.urlencode((string) $productId),
+                ['include' => 'plans.prices']
+            );
+            if (!$response->successful()) return [];
+
+            $payload = $response->json();
+            if (!is_array($payload)) return [];
+            $productResource = $payload['data'] ?? [];
+            $planReferences = $productResource['relationships']['plans']['data'] ?? [];
+            $plans = array_values(array_filter($payload['included'] ?? [], fn ($item) => in_array($item['type'] ?? null, ['plans', 'plan'], true)));
+            if (!$plans) return [];
+
+            // When the service API omits its plan id, match the service price and
+            // currency against the product's plan prices; otherwise use its first plan.
+            $servicePrice = isset($service['price']) ? (string) $service['price'] : null;
+            $serviceCurrency = $service['currency_code'] ?? null;
+            if ($servicePrice !== null) {
+                foreach ($plans as $plan) {
+                    $priceReferences = $plan['relationships']['prices']['data'] ?? [];
+                    foreach ($payload['included'] ?? [] as $price) {
+                        if (($price['type'] ?? null) !== 'prices') continue;
+                        foreach ($priceReferences as $reference) {
+                            if ((string) ($reference['id'] ?? '') !== (string) ($price['id'] ?? '')) continue;
+                            $priceAttributes = $price['attributes'] ?? [];
+                            if ((string) ($priceAttributes['price'] ?? '') === $servicePrice &&
+                                (!$serviceCurrency || ($priceAttributes['currency_code'] ?? null) === $serviceCurrency)) {
+                                return is_array($plan['attributes'] ?? null) ? $plan['attributes'] : [];
+                            }
+                        }
+                    }
+                }
+            }
+
+            foreach ($planReferences as $reference) {
+                foreach ($plans as $plan) {
+                    if ((string) ($plan['id'] ?? '') === (string) ($reference['id'] ?? '')) {
+                        return is_array($plan['attributes'] ?? null) ? $plan['attributes'] : [];
+                    }
+                }
+            }
+
+            return is_array($plans[0]['attributes'] ?? null) ? $plans[0]['attributes'] : [];
+        } catch (Throwable) {
+            // Plan metadata is optional; preserve the service billing details.
+            return [];
+        }
     }
 
     private function paymenterCycle(array $plan): ?string
