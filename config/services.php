@@ -42,5 +42,6 @@ return [
         'enabled' => filter_var(env('BILLING_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
         'url' => env('BILLING_URL'),
         'api_key' => env('BILLING_API_KEY'),
+        'service_endpoint' => env('BILLING_SERVICE_ENDPOINT', '/api/v1/admin/services/{serviceId}'),
     ],
 ];

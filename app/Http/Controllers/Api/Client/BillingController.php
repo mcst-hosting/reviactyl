@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Client;
 
 use App\Models\Server;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -25,28 +26,44 @@ class BillingController extends ClientApiController
         $billingUrl = rtrim($billingUrl, '/');
         $serviceId = trim((string) ($server->external_id ?? ''));
 
-        if (!config('services.billing.enabled') || !$billingUrl || !$serviceId) {
-            return response()->json(['enabled' => false, 'configured' => (bool) config('services.billing.enabled') && (bool) $billingUrl, 'platform' => 'paymenter']);
+        if (!config('services.billing.enabled')) {
+            return response()->json(['enabled' => false, 'configured' => false, 'platform' => 'paymenter']);
+        }
+
+        if (!$billingUrl) {
+            return response()->json(['enabled' => true, 'configured' => false, 'platform' => 'paymenter', 'error' => 'Set BILLING_URL in the panel environment.']);
+        }
+
+        if (!$serviceId) {
+            return response()->json(['enabled' => true, 'configured' => false, 'platform' => 'paymenter', 'error' => 'This server has no External Identifier. Set it to the matching Paymenter service ID.']);
+        }
+
+        $serviceEndpoint = trim((string) config('services.billing.service_endpoint'));
+        if ($serviceEndpoint === '' || !str_contains($serviceEndpoint, '{serviceId}')) {
+            return response()->json(['enabled' => true, 'configured' => false, 'platform' => 'paymenter', 'error' => 'BILLING_SERVICE_ENDPOINT must include the {serviceId} placeholder.']);
         }
 
         try {
-            $key = 'billing:paymenter:'.$server->id.':'.sha1($serviceId.'|'.$billingUrl);
+            $key = 'billing:paymenter:'.$server->id.':'.sha1($serviceId.'|'.$billingUrl.'|'.$serviceEndpoint.'|'.config('services.billing.api_key'));
             $data = Cache::remember($key, now()->addMinutes(5), fn () => $this->paymenter($billingUrl, $serviceId, $server));
 
             return response()->json($data);
         } catch (Throwable $exception) {
             Log::warning('Failed to fetch Paymenter billing details.', ['server_id' => $server->id, 'exception' => $exception->getMessage()]);
 
-            return response()->json(['enabled' => true, 'configured' => true, 'platform' => 'paymenter', 'serviceId' => $serviceId, 'error' => 'Billing details could not be loaded right now.'], 502);
+            return response()->json(['enabled' => true, 'configured' => true, 'platform' => 'paymenter', 'serviceId' => $serviceId, 'error' => $this->billingError($exception)], 502);
         }
     }
 
     private function paymenter(string $url, string $serviceId, Server $server): array
     {
         $key = trim((string) config('services.billing.api_key'));
-        if (!$key) return ['enabled' => true, 'configured' => false, 'platform' => 'paymenter', 'serviceId' => $serviceId];
+        if (!$key) return ['enabled' => true, 'configured' => false, 'platform' => 'paymenter', 'serviceId' => $serviceId, 'error' => 'Set BILLING_API_KEY to a Paymenter admin API token.'];
 
-        $response = Http::withToken($key)->acceptJson()->timeout(15)->get($url.'/api/v1/admin/services/'.urlencode($serviceId), ['include' => 'user,product,plan']);
+        $endpoint = (string) config('services.billing.service_endpoint', '/api/v1/admin/services/{serviceId}');
+        $path = str_replace('{serviceId}', rawurlencode($serviceId), trim($endpoint));
+        $endpointUrl = preg_match('/^https?:\/\//i', $path) ? $path : $url.'/'.ltrim($path, '/');
+        $response = Http::withToken($key)->acceptJson()->timeout(15)->get($endpointUrl, ['include' => 'user,product,plan']);
         $response->throw();
         $payload = $response->json();
         $service = $payload['data'] ?? $payload;
@@ -93,6 +110,30 @@ class BillingController extends ClientApiController
             'one-time' => 'One time',
             default => null,
         };
+    }
+
+    private function billingError(Throwable $exception): string
+    {
+        if ($exception instanceof RequestException && $exception->response) {
+            $status = $exception->response->status();
+            $payload = $exception->response->json();
+            $message = is_array($payload) ? ($payload['message'] ?? $payload['error'] ?? null) : null;
+            if ((!is_string($message) || trim($message) === '') && is_array($payload['errors'] ?? null)) {
+                $firstError = reset($payload['errors']);
+                $message = is_array($firstError) ? ($firstError['detail'] ?? $firstError['message'] ?? null) : $firstError;
+            }
+            if (!is_string($message) || trim($message) === '') {
+                $message = match ($status) {
+                    401, 403 => 'Paymenter rejected the API token. Check BILLING_API_KEY and its permissions.',
+                    404 => 'Paymenter could not find that service or API endpoint. Check the External Identifier and BILLING_SERVICE_ENDPOINT.',
+                    default => 'Check BILLING_SERVICE_ENDPOINT and Paymenter API availability.',
+                };
+            }
+
+            return 'Paymenter returned HTTP '.$status.': '.mb_substr(trim($message), 0, 400);
+        }
+
+        return mb_substr(trim($exception->getMessage()) ?: 'Unable to connect to Paymenter. Check BILLING_URL and server network access.', 0, 500);
     }
 
     private function included(array $payload, array $resource, string $name): ?array
