@@ -34,6 +34,7 @@
         "predis/predis": "3.5.1",
         "prologue/alerts": "1.4.0",
         "psr/cache": "3.0.0",
+        "reviactyl/sso-panel": "^1.0",
         "s1lentium/iptools": "1.2.0",
         "secondnetwork/blade-tabler-icons": "3.44.0",
         "socialiteproviders/discord": "4.2.0",

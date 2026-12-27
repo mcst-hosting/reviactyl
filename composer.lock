@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "745beb0377d4b88ddc77fa427b182ade",
+    "content-hash": "6e8fc3ffd67f549c375207cad89c6a07",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -7116,6 +7116,59 @@
                 "source": "https://github.com/ramsey/uuid/tree/4.10.0"
             },
             "time": "2026-11-14T23:23:20+00:00"
+        },
+        {
+            "name": "reviactyl/sso-panel",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/reviactyl/sso-panel.git",
+                "reference": "f58e2be6822b3fb769fb70fdefecff4a0604b8eb"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/reviactyl/sso-panel/zipball/f58e2be6822b3fb769fb70fdefecff4a0604b8eb",
+                "reference": "f58e2be6822b3fb769fb70fdefecff4a0604b8eb",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.2|^8.3|^8.4|^8.5"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Reviactyl\\Sso\\SsoServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Reviactyl\\Sso\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Reviactyl Team",
+                    "email": "authors@reviactyl.app"
+                }
+            ],
+            "description": "Login to a Reviactyl Panel account with a single redirect",
+            "support": {
+                "source": "https://github.com/reviactyl/sso-panel/tree/1.0.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/reviactyl",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-08-02T06:06:54+00:00"
         },
         {
             "name": "ryangjchandler/blade-capture-directive",
