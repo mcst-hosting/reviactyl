@@ -114,6 +114,7 @@ Route::group([
     Route::get('/activity', Client\Servers\ActivityLogController::class)->name('api:client:server.activity');
 
     Route::post('/command', [Client\Servers\CommandController::class, 'index']);
+    Route::get('/billing', [Client\BillingController::class, 'show'])->name('api:client:server.billing');
     Route::post('/power', [Client\Servers\PowerController::class, 'index']);
 
     Route::group(['prefix' => '/databases'], function () {
