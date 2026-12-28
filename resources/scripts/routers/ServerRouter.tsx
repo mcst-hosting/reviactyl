@@ -97,7 +97,6 @@ const ServerNavigation = () => {
     const params = useParams<{ id: string }>();
     const serverNestId = ServerContext.useStoreState((state) => state.server.data?.nestId);
     const serverEggId = ServerContext.useStoreState((state) => state.server.data?.eggId);
-    const currentServer = ServerContext.useStoreState((state) => state.server.data);
     const { data: extensionData } = useExtensions();
     const customSidebarButtons = useStoreState((state) => state.designify.data?.sidebarButtons ?? []);
     const { session } = useSubuserPreview();
@@ -228,7 +227,6 @@ const ServerNavigation = () => {
                     ))}
                 </div>
             )}
-            {!session && currentServer?.isOwner && currentServer.uuid && <ServerBillingCard serverUuid={currentServer.uuid} />}
         </>
     );
 };
@@ -252,6 +250,7 @@ export default function ServerRouter() {
     const id = ServerContext.useStoreState((state) => state.server.data?.id);
     const server = ServerContext.useStoreState((state) => state.server.data);
     const uuid = ServerContext.useStoreState((state) => state.server.data?.uuid);
+    const sidebarBilling = !session && server?.isOwner && server.uuid ? <ServerBillingCard serverUuid={server.uuid} /> : undefined;
     const ready =
         !!uuid &&
         !!id &&
@@ -357,7 +356,11 @@ export default function ServerRouter() {
                                     name='server:sidebar'
                                     disabled={!!session}
                                     fallback={
-                                        <Sidebar isOpen={isSidebarOpen} onToggle={() => setSidebarOpen((open) => !open)}>
+                                        <Sidebar
+                                            isOpen={isSidebarOpen}
+                                            onToggle={() => setSidebarOpen((open) => !open)}
+                                            sidebarFooter={sidebarBilling}
+                                        >
                                             <ServerNavigation />
                                         </Sidebar>
                                     }
@@ -365,6 +368,7 @@ export default function ServerRouter() {
                                         isOpen: isSidebarOpen,
                                         onClose: () => setSidebarOpen(false),
                                         children: <ServerNavigation />,
+                                        sidebarFooter: sidebarBilling,
                                     }}
                                     context={{ eggId: serverEggId, nestId: serverNestId }}
                                 />

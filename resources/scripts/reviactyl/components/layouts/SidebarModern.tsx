@@ -24,6 +24,7 @@ interface SidebarProps {
     isOpen?: boolean;
     onToggle?: () => void;
     footer?: React.ReactNode;
+    sidebarFooter?: React.ReactNode;
     children?: React.ReactNode;
 }
 
@@ -33,7 +34,7 @@ interface NavbarProps {
 
 const NavbarContainer = ({ children, className = '' }: React.HTMLAttributes<HTMLDivElement>) => (
     <div
-        className={`fixed top-(--subuser-preview-offset,0px) start-0 z-50 h-16 w-full transition duration-300 ${className}`}
+        className={`fixed top-(--subuser-preview-offset,0px) inset-s-0 z-50 h-16 w-full transition duration-300 ${className}`}
     >
         {children}
     </div>
@@ -48,7 +49,7 @@ export const SideNavigation = ({ children, className = '' }: React.HTMLAttribute
 );
 
 export const SidebarModern = React.forwardRef<HTMLDivElement, SidebarProps>(
-    ({ children, isOpen = false, onToggle }, ref) => {
+    ({ children, isOpen = false, onToggle, sidebarFooter }, ref) => {
         const { t } = useTranslation('dashboard/account');
         const { t: tNav } = useTranslation(['dashboard/account', 'server/index', 'server/console']);
         const adminAccess = useStoreState((state) => state.user.data!.adminAccess);
@@ -79,9 +80,8 @@ export const SidebarModern = React.forwardRef<HTMLDivElement, SidebarProps>(
 
                 <aside
                     ref={ref}
-                    className={`fixed inset-y-0 start-0 z-40 flex max-w-full gap-2 bg-gray-950 p-2 pt-[calc(0.5rem+var(--subuser-preview-offset,0px))] transition-all duration-200 lg:static lg:z-auto lg:shrink-0 lg:translate-x-0 lg:gap-3 lg:bg-transparent lg:p-0 ${
-                        isOpen ? '' : 'max-lg:invisible max-lg:-translate-x-full max-lg:rtl:translate-x-full'
-                    }`}
+                    className={`fixed inset-y-0 inset-s-0 z-40 flex max-w-full gap-2 bg-gray-950 p-2 pt-[calc(0.5rem+var(--subuser-preview-offset,0px))] transition-all duration-200 lg:static lg:z-auto lg:shrink-0 lg:translate-x-0 lg:gap-3 lg:bg-transparent lg:p-0 ${isOpen ? '' : 'max-lg:invisible max-lg:-translate-x-full max-lg:rtl:translate-x-full'
+                        }`}
                 >
                     <SpinnerOverlay visible={isLoggingOut} />
 
@@ -152,10 +152,13 @@ export const SidebarModern = React.forwardRef<HTMLDivElement, SidebarProps>(
                         </nav>
                     </div>
 
-                    <div className='flex w-60 min-w-0 flex-col overflow-hidden rounded-xl border border-gray-800 bg-gray-900'>
-                        <div className='min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5'>
-                            {children ? <SideNavigation>{children}</SideNavigation> : null}
+                    <div className='flex h-svh w-60 min-w-0 shrink-0 flex-col overflow-hidden'>
+                        <div className='flex h-[calc(100svh-80px)] min-h-[calc(100svh-80px)] min-w-0 flex-col overflow-hidden rounded-xl border border-gray-800 bg-gray-900'>
+                            <div className='min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5'>
+                                {children ? <SideNavigation>{children}</SideNavigation> : null}
+                            </div>
                         </div>
+                        <div className='h-20 shrink-0'>{sidebarFooter}</div>
                     </div>
                 </aside>
             </>
