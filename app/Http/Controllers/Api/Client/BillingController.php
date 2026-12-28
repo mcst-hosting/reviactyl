@@ -35,7 +35,7 @@ class BillingController extends ClientApiController
                 'nextDueDate' => $renewsAt,
                 'renewsAt' => $renewsAt,
                 'expiresAt' => $renewsAt,
-                'viewUrl' => null,
+                'viewUrl' => '/?clicked=true',
             ]);
         }
 
