@@ -402,7 +402,7 @@ export default function ServerRouter() {
                                             <ConflictStateRenderer />
                                         ) : (
                                             <ErrorBoundary>
-                                                {(!rootAdmin || !/^\/server\/[^/]+\/?$/.test(location.pathname)) ? (
+                                                {(!/^\/server\/[^/]+\/?$/.test(location.pathname)) ? (
                                                     <TopServerDetails />
                                                 ) : (
                                                     <div className='px-4'>
