@@ -44,21 +44,47 @@ const getRenewalSummary = (value?: string | null, cycle?: string | null) => {
 
 export default function ServerBillingCard({ serverUuid }: { serverUuid: string }) {
     const [billing, setBilling] = useState<BillingInfo | null>(null);
+    const [loading, setLoading] = useState(true);
     const [modalOpen, setModalOpen] = useState(false);
 
     useEffect(() => {
         let active = true;
+        setLoading(true);
+        setBilling(null);
+
         getBilling(serverUuid)
             .then((data) => {
                 if (active && data.enabled && data.configured) setBilling(data);
             })
             .catch((error) => {
                 if (active && error?.response?.status !== 403) console.warn('Unable to load server billing details.', error);
+            })
+            .finally(() => {
+                if (active) setLoading(false);
             });
+
         return () => {
             active = false;
         };
     }, [serverUuid]);
+
+    if (loading) {
+        return (
+            <div className='h-15 pt-1'>
+                <div className='flex h-14 w-full flex-col justify-center gap-2 rounded-xl border border-gray-800 bg-gray-900 px-3 animate-pulse'>
+                    <div className='flex items-center justify-between gap-2'>
+                        <div className='h-3 w-36 rounded bg-gray-700' />
+                        <div className='h-2.5 w-12 rounded bg-gray-700' />
+                    </div>
+                    <div className='h-1.5 w-full rounded-full bg-gray-700' />
+                    <div className='flex items-center justify-between gap-2'>
+                        <div className='h-2.5 w-20 rounded bg-gray-700' />
+                        <div className='h-2.5 w-16 rounded bg-gray-700' />
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     if (!billing) return null;
 
