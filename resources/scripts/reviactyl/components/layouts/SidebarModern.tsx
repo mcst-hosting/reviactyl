@@ -151,15 +151,22 @@ export const SidebarModern = React.forwardRef<HTMLDivElement, SidebarProps>(
                             </div>
                         </nav>
                     </div>
-
-                    <div className='flex h-svh w-60 min-w-0 shrink-0 flex-col overflow-hidden'>
-                        <div className='flex h-[calc(100svh-80px)] min-h-[calc(100svh-80px)] min-w-0 flex-col overflow-hidden rounded-xl border border-gray-800 bg-gray-900'>
+                    {sidebarFooter ? (
+                        <div className='flex h-svh w-60 min-w-0 shrink-0 flex-col overflow-hidden'>
+                            <div className='flex h-[calc(100svh-80px)] min-h-[calc(100svh-80px)] min-w-0 flex-col overflow-hidden rounded-xl border border-gray-800 bg-gray-900'>
+                                <div className='min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5'>
+                                    {children ? <SideNavigation>{children}</SideNavigation> : null}
+                                </div>
+                            </div>
+                            <div className='h-20 shrink-0'>{sidebarFooter}</div>
+                        </div>
+                    ) : (
+                        <div className='hidden w-60 min-w-0 flex-col overflow-hidden rounded-xl border border-gray-800 bg-gray-900 lg:flex'>
                             <div className='min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5'>
                                 {children ? <SideNavigation>{children}</SideNavigation> : null}
                             </div>
                         </div>
-                        <div className='h-20 shrink-0'>{sidebarFooter}</div>
-                    </div>
+                    )}
                 </aside>
             </>
         );
