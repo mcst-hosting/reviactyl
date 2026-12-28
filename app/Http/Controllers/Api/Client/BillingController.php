@@ -18,6 +18,27 @@ class BillingController extends ClientApiController
             return response()->json(['error' => 'You do not have permission to view billing details for this server.'], 403);
         }
 
+        if (config('services.billing.dev')) {
+            $renewsAt = now()->addDays(18)->toDateString();
+
+            return response()->json([
+                'enabled' => true,
+                'configured' => true,
+                'platform' => 'paymenter',
+                'serviceId' => '67',
+                'productName' => 'Dev Plan',
+                'planName' => 'Monthly',
+                'status' => 'active',
+                'amount' => '19.99 USD',
+                'billingCycle' => 'Every 1 month',
+                'billingEmail' => $request->user()->email,
+                'nextDueDate' => $renewsAt,
+                'renewsAt' => $renewsAt,
+                'expiresAt' => $renewsAt,
+                'viewUrl' => null,
+            ]);
+        }
+
         $billingUrl = trim((string) config('services.billing.url'));
         if ($billingUrl !== '' && !preg_match('/^https?:\/\//i', $billingUrl)) {
             $billingUrl = 'https://'.$billingUrl;

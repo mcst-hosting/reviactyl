@@ -40,6 +40,7 @@ return [
 
     'billing' => [
         'enabled' => filter_var(env('BILLING_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+        'dev' => filter_var(env('BILLING_DEV', false), FILTER_VALIDATE_BOOLEAN),
         'url' => env('BILLING_URL'),
         'api_key' => env('BILLING_API_KEY'),
     ],
